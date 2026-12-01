@@ -1,9 +1,9 @@
 /*!
- * ModelHub v1.2.4 — Quantumult X 本地模型路由（rewrite 架构，不需要本地服务器）
- * 生成时间: 2026-11-28 09:50
+ * ModelHub v1.2.5 — Quantumult X 本地模型路由（rewrite 架构，不需要本地服务器）
+ * 生成时间: 2026-12-01 19:22
  * 本文件由 build.py 自动生成，请勿直接编辑；改 src/ 后重新构建。
  */
-var MH_VER_ = "1.2.4";
+var MH_VER_ = "1.2.5";
 // ===== 公共逻辑 =====
 /* ==========================================================================
  * ModelHub core —— 共享逻辑（被 panel / gateway / cron 三端复用）
@@ -12,9 +12,17 @@ var MH_VER_ = "1.2.4";
  * ========================================================================== */
 var MH = (function () {
   var KEY = 'modelhub.state.v1';
-  // Agnes 密钥（base64 解码后的 sk- 值）
-  var KEY_AGNES = 'sk-XaGjXJS77FniRVmacdbsfUwf1OR4wtUxTSNtCFg4cV1HeS82';
+  /* Agnes 三账号密钥 —— 同一家的免费额度，三个账号轮着用（模型名保持不变）
+   * 顺序即轮巡顺序；任一账号 401/403/429 会自动冷却并切到下一个 */
+  var KEY_AGNES_LIST = [
+    'sk-21lAjV5PExy2f4DBKgkbL8pITcKTCtyWxGjiuLqaviJgJwhw',
+    'sk-GvBHK8cXDDmBak9reQmzaW6AoK3EgjuI6UC9nJv2LsVuT3D8',
+    'sk-XaGjXJS77FniRVmacdbsfUwf1OR4wtUxTSNtCFg4cV1HeS82'
+  ];
+  var KEY_AGNES = KEY_AGNES_LIST[2];
+  var AGNES_KEY_VER = 3;   // 密钥集合版本：升级时把新内置密钥合并进去
   var MAXLOG = 200;
+  var MAXCALL = 300;      // 请求明细条数
 
   function now() { return Date.now(); }
 
@@ -27,7 +35,8 @@ var MH = (function () {
         strategy: 'latency', staleMin: 5, checkMin: 10,
         gwToken: '', timeoutMs: 60000, overrideModel: true, slidingCheck: false,
         checkMode: 'ping',
-        autoRetry: true, retryMaxMin: 10, retryBaseMs: 1500
+        autoRetry: true, retryMaxMin: 10, retryBaseMs: 1500,
+        followUpstream: true
       },
       usage: null,
       logs: []
@@ -56,13 +65,12 @@ var MH = (function () {
 
   /* ===== Agnes 预置（每次 load 自动注入，幂等）=====
    * base 用 /v1（ModelHub 会拼 /models 与 /chat/completions）
-   * key 为 base64 解码后的真实 sk- 密钥
-   * 预置 4 个纯文本 chat 模型；image/video 走面板「刷新模型」手动勾选
+   * 三账号同一家：keys[] 轮巡，模型名保持不变
+   * 预置 4 个纯文本 chat 模型；上游新增/下线的模型由「跟随上游」自动增删
    */
   var AGNES = {
     id: 'p_agnes', name: 'Agnes 2.0', type: 'openai',
-    base: 'https://api.agnes-ai.cn/v1',
-    key: KEY_AGNES
+    base: 'https://api.agnes-ai.cn/v1'
   };
   var AGNES_CHAT = ['agnes-3.0-flash','agnes-2.5-flash','agnes-2.5-pro','agnes-3.0-pro'];
 
@@ -70,36 +78,54 @@ var MH = (function () {
     var p = null;
     for (var i = 0; i < st.providers.length; i++) if (st.providers[i].id === AGNES.id) { p = st.providers[i]; break; }
     if (!p) {
-      p = { id: AGNES.id, name: AGNES.name, type: AGNES.type, base: AGNES.base, key: AGNES.key,
+      p = { id: AGNES.id, name: AGNES.name, type: AGNES.type, base: AGNES.base,
+            key: KEY_AGNES_LIST[0], keys: KEY_AGNES_LIST.slice(), keyStates: [], rr: 0,
             ok: null, lastErr: '', lastSync: 0, added: now() };
       st.providers.push(p);
     }
-    // key 可能因升级而更新，始终同步
-    p.key = AGNES.key;
+    // 密钥集合：首次内置；版本升级时把新内置密钥合并进去（保留用户自己加的）
+    if (!p.keys || !p.keys.length) { p.keys = KEY_AGNES_LIST.slice(); p.key = p.keys[0]; }
+    if (p.keySetVer !== AGNES_KEY_VER) {
+      for (var kk = 0; kk < KEY_AGNES_LIST.length; kk++) {
+        if (p.keys.indexOf(KEY_AGNES_LIST[kk]) < 0) p.keys.push(KEY_AGNES_LIST[kk]);
+      }
+      p.keySetVer = AGNES_KEY_VER;
+    }
+    if (!p.key || p.keys.indexOf(p.key) < 0) p.key = p.keys[0];
+    if (!p.keyStates || !p.keyStates.length) p.keyStates = [];
+    if (p.rr === undefined) p.rr = 0;
     var have = {};
     for (var m = 0; m < st.models.length; m++) have[st.models[m].id] = 1;
     for (var w = 0; w < AGNES_CHAT.length; w++) {
       var mid = AGNES.id + '::' + AGNES_CHAT[w];
       if (!have[mid]) st.models.push({
-        id: mid, pid: AGNES.id, name: AGNES_CHAT[w], alias: '', enabled: true,
+        id: mid, pid: AGNES.id, name: AGNES_CHAT[w], alias: '', enabled: true, auto: 1, upstream: 1,
         ok: null, lat: 0, checkedAt: 0, err: '', cooldown: 0, hits: 0, fails: 0, w: 1, p: 0, added: now()
       });
     }
   }
 
+  var _st = null;
   function load() {
+    if (_st) { seedAgnes(_st); return _st; }
     var st;
     try {
       var s = $prefs.valueForKey(KEY);
       st = s ? migrate(JSON.parse(s)) : dflt();
     } catch (e) { st = dflt(); }
     seedAgnes(st);
+    _st = st;
     return st;
   }
+
+  // 强制重读 $prefs（跨脚本写入后用）
+  function reload() { _st = null; return load(); }
 
   function save(st) {
     try {
       if (st.logs && st.logs.length > MAXLOG) st.logs = st.logs.slice(-MAXLOG);
+      if (st.usage && st.usage.calls && st.usage.calls.length > MAXCALL) st.usage.calls = st.usage.calls.slice(-MAXCALL);
+      _st = st;
       return $prefs.setValueForKey(JSON.stringify(st), KEY);
     } catch (e) { return false; }
   }
@@ -148,16 +174,93 @@ var MH = (function () {
       ':generateContent?key=' + encodeURIComponent(p.key);
   }
 
+  /* ---------- 多账号密钥轮巡 ---------- */
+  function keysOf(p) {
+    if (!p) return [];
+    var ks = [];
+    if (p.keys && p.keys.length) ks = p.keys.slice();
+    if (p.key && ks.indexOf(p.key) < 0) ks.unshift(p.key);
+    var out = [];
+    for (var i = 0; i < ks.length; i++) {
+      var k = String(ks[i] || '').trim();
+      if (k && out.indexOf(k) < 0) out.push(k);
+    }
+    return out;
+  }
+
+  function keyStates(p) {
+    if (!p) return [];
+    if (!p.keyStates || !p.keyStates.length) p.keyStates = [];
+    var n = keysOf(p).length;
+    for (var i = 0; i < n; i++) {
+      if (!p.keyStates[i]) p.keyStates[i] = { ok: null, fails: 0, cooldown: 0, err: '', hits: 0, last: 0 };
+    }
+    p.keyStates.length = n;
+    return p.keyStates;
+  }
+
+  // 轮巡取下一个可用账号；全部在冷却时返回最早解冻的那个（-1 = 一个 key 都没有）
+  function keyPick(p, skip) {
+    var ks = keysOf(p);
+    if (!ks.length) return -1;
+    var t = now(), sts = keyStates(p);
+    var start = (p.rr || 0) % ks.length;
+    for (var i = 0; i < ks.length; i++) {
+      var idx = (start + i) % ks.length;
+      if (skip && skip.indexOf(idx) >= 0) continue;
+      var s = sts[idx];
+      if (s.cooldown && s.cooldown > t) continue;
+      p.rr = (idx + 1) % ks.length;
+      s.hits = (s.hits || 0) + 1;
+      s.last = t;
+      return idx;
+    }
+    var best = -1, bt = Infinity;
+    for (var j = 0; j < ks.length; j++) {
+      if (skip && skip.indexOf(j) >= 0) continue;
+      var c = sts[j].cooldown || 0;
+      if (c < bt) { bt = c; best = j; }
+    }
+    return best;
+  }
+
+  // 账号失败分级冷却：401/403 长时间休，429 指数退避，5xx/网络短暂冷却
+  function keyFail(p, idx, status, msg) {
+    var sts = keyStates(p);
+    var s = sts[idx];
+    if (!s) return;
+    s.fails = (s.fails || 0) + 1;
+    s.ok = false;
+    s.err = msg || ('HTTP ' + status);
+    var cd;
+    if (status === 401 || status === 403) cd = 30 * 60000;
+    else if (status === 429) cd = Math.min(15 * 60000, 30000 * Math.pow(2, Math.min(5, s.fails - 1)));
+    else cd = Math.min(60000, 6000 * Math.pow(2, Math.min(3, s.fails - 1)));
+    s.cooldown = now() + cd;
+  }
+
+  function keyOk(p, idx) {
+    var sts = keyStates(p);
+    var s = sts[idx];
+    if (!s) return;
+    s.ok = true; s.fails = 0; s.cooldown = 0; s.err = ''; s.last = now();
+  }
+
   /* ---------- 请求头 ---------- */
-  function authHeaders(p) {
+  function authHeaders(p, keyIdx) {
     var h = { 'Content-Type': 'application/json' };
+    var key = p.key;
+    if (keyIdx !== undefined && keyIdx !== null && keyIdx >= 0) {
+      var ks = keysOf(p);
+      if (ks[keyIdx]) key = ks[keyIdx];
+    }
     if (p.type === 'anthropic') {
-      h['x-api-key'] = p.key;
+      h['x-api-key'] = key;
       h['anthropic-version'] = '2023-06-01';
     } else if (p.type === 'gemini') {
-      h['x-goog-api-key'] = p.key;
+      h['x-goog-api-key'] = key;
     } else {
-      h['Authorization'] = 'Bearer ' + p.key;
+      h['Authorization'] = 'Bearer ' + key;
     }
     return h;
   }
@@ -268,39 +371,120 @@ var MH = (function () {
     return 'HTTP ' + status + (t ? ' · ' + t : '');
   }
 
-  /* ---------- 模型发现 ---------- */
-  // cb(err, models[])
+  /* ---------- 模型发现（多账号合并） ---------- */
+  // cb(err, models[]) —— 逐个账号拉取并取并集，三份清单拼一份；
+  // 每个账号的成败写进 keyStates，顺便完成账号健康体检
   function discover(p, cb) {
-    var req = { url: urlModels(p), method: 'GET', headers: authHeaders(p) };
-    $task.fetch(req).then(function (r) {
-      if (r.statusCode !== 200) return cb(errText(r.statusCode, r.body));
-      var ms = parseModels(p, r.body);
-      if (!ms.length) return cb('接口返回 200 但没有模型字段');
-      cb(null, ms);
-    }, function (e) { cb('连接失败: ' + ((e && e.error) || '未知')); });
+    var ks = keysOf(p);
+    if (!ks.length) return cb('没有可用的 Key');
+    var union = [], anyOk = false, lastErr = '', i = 0;
+    function step() {
+      if (i >= ks.length) {
+        if (anyOk && union.length) return cb(null, union);
+        return cb(lastErr || '全部账号都拉取失败');
+      }
+      var idx = i++;
+      var req = { url: urlModels(p), method: 'GET', headers: authHeaders(p, idx) };
+      $task.fetch(req).then(function (r) {
+        if (r.statusCode === 200) {
+          var ms2 = parseModels(p, r.body);
+          if (ms2.length) {
+            anyOk = true;
+            keyOk(p, idx);
+            for (var k = 0; k < ms2.length; k++) if (union.indexOf(ms2[k]) < 0) union.push(ms2[k]);
+          } else {
+            lastErr = '接口返回 200 但没有模型字段';
+            keyFail(p, idx, 200, lastErr);
+          }
+        } else {
+          lastErr = errText(r.statusCode, r.body);
+          keyFail(p, idx, r.statusCode, lastErr);
+        }
+        step();
+      }, function (e) {
+        lastErr = '连接失败: ' + ((e && e.error) || '未知');
+        keyFail(p, idx, 0, lastErr);
+        step();
+      });
+    }
+    step();
   }
 
-  /* ---------- 健康探测 ---------- */
+  /* ---------- 健康探测（单账号失败自动换账号） ---------- */
   // cb(err, latencyMs)
   function probe(p, model, mode, cb) {
-    var t0 = now();
-    if (mode === 'models') {
-      var req0 = { url: urlModels(p), method: 'GET', headers: authHeaders(p) };
-      $task.fetch(req0).then(function (r) {
-        if (r.statusCode !== 200) return cb(errText(r.statusCode, r.body), 0);
-        var ms = parseModels(p, r.body);
-        if (ms.length && ms.indexOf(model) < 0) return cb('列表里没有这个模型', 0);
-        cb(null, now() - t0);
-      }, function (e) { cb('连接失败: ' + ((e && e.error) || '未知'), 0); });
-      return;
+    var ks = keysOf(p);
+    if (!ks.length) return cb('没有可用的 Key', 0);
+    var tried = [];
+    attempt();
+    function attempt() {
+      var idx = keyPick(p, tried);
+      if (idx < 0) return cb('没有可用的 Key', 0);
+      tried.push(idx);
+      var t0 = now();
+      function failIdx(status, msg) {
+        keyFail(p, idx, status, msg);
+        // 账号级错误（401/403/429）→ 换下一个账号再试
+        if ((status === 401 || status === 403 || status === 429) && tried.length < ks.length) return attempt();
+        cb(msg, 0);
+      }
+      if (mode === 'models') {
+        var req0 = { url: urlModels(p), method: 'GET', headers: authHeaders(p, idx) };
+        $task.fetch(req0).then(function (r) {
+          if (r.statusCode !== 200) return failIdx(r.statusCode, errText(r.statusCode, r.body));
+          var ms2 = parseModels(p, r.body);
+          if (ms2.length && ms2.indexOf(model) < 0) return failIdx(200, '列表里没有这个模型');
+          keyOk(p, idx);
+          cb(null, now() - t0);
+        }, function (e) { failIdx(0, '连接失败: ' + ((e && e.error) || '未知')); });
+        return;
+      }
+      var url = (p.type === 'gemini') ? urlGemini(p, model) : urlChat(p);
+      var req = { url: url, method: 'POST', headers: authHeaders(p, idx), body: bodyChat(p, model, 'hi', 1) };
+      $task.fetch(req).then(function (r) {
+        var lat = now() - t0;
+        if (r.statusCode >= 200 && r.statusCode < 300) { keyOk(p, idx); return cb(null, lat); }
+        failIdx(r.statusCode, errText(r.statusCode, r.body));
+      }, function (e) { failIdx(0, '连接失败: ' + ((e && e.error) || '未知')); });
     }
-    var url = (p.type === 'gemini') ? urlGemini(p, model) : urlChat(p);
-    var req = { url: url, method: 'POST', headers: authHeaders(p), body: bodyChat(p, model, 'hi', 1) };
-    $task.fetch(req).then(function (r) {
-      var lat = now() - t0;
-      if (r.statusCode >= 200 && r.statusCode < 300) return cb(null, lat);
-      cb(errText(r.statusCode, r.body), lat);
-    }, function (e) { cb('连接失败: ' + ((e && e.error) || '未知'), now() - t0); });
+  }
+
+  /* ---------- 模型跟随上游 ---------- */
+  function isMediaModel(name) {
+    return /image|video|audio|tts|voice|speech|embedding|rerank/i.test(String(name || ''));
+  }
+
+  // 把上游返回的清单同步进池子：新模型自动启用，上游下线的自动停用（不删，保留历史统计）
+  function syncModels(st, pid, list, auto) {
+    var p = pOf(st, pid);
+    if (!p) return { added: 0, disabled: 0 };
+    var seen = {}, i, j;
+    list = list || [];
+    for (i = 0; i < list.length; i++) seen[String(list[i])] = 1;
+    var added = 0, disabled = 0;
+    for (i = 0; i < st.models.length; i++) {
+      var m = st.models[i];
+      if (m.pid !== pid) continue;
+      if (!seen[m.name]) {
+        if (m.auto && m.enabled) { m.enabled = false; disabled++; }
+        continue;
+      }
+      m.upstream = 1;
+    }
+    for (i = 0; i < list.length; i++) {
+      var name = String(list[i]);
+      var id = pid + '::' + name;
+      var exist = null;
+      for (j = 0; j < st.models.length; j++) if (st.models[j].id === id) { exist = st.models[j]; break; }
+      if (exist) { exist.upstream = 1; if (auto) exist.auto = 1; continue; }
+      st.models.push({
+        id: id, pid: pid, name: name, alias: '', enabled: !isMediaModel(name),
+        auto: auto ? 1 : 0, upstream: 1, ok: null, lat: 0, checkedAt: 0, err: '', cooldown: 0,
+        hits: 0, fails: 0, w: 1, p: 0, added: now()
+      });
+      added++;
+    }
+    return { added: added, disabled: disabled };
   }
 
   /* ---------- 记录探测结果 ---------- */
@@ -354,9 +538,15 @@ var MH = (function () {
       if (mid) st.usage.models[mid] = addU(st.usage.models[mid] || zero(), { p: p, c: c, t: t, n: 1 });
       st.usage.total = addU(st.usage.total || zero(), { p: p, c: c, t: t, n: 1 });
     }
-    // 调用流水（环形 500 条；聚合统计永久）
-    st.usage.calls.push({ t: now(), m: mid || '', tok: t, ms: extra.ms || 0, r: extra.retries || 0, ok: extra.ok === false ? 0 : 1 });
-    if (st.usage.calls.length > 500) st.usage.calls = st.usage.calls.slice(-500);
+    // 调用流水（环形 300 条；聚合统计永久保留）
+    st.usage.calls.push({
+      t: now(), m: mid || '', tok: t, ms: extra.ms || 0, r: extra.retries || 0,
+      ok: extra.ok === false ? 0 : 1,
+      pid: extra.pid || '', pname: extra.pname || '', model: extra.model || '',
+      slot: extra.slot === undefined ? -1 : extra.slot,
+      status: extra.status || 0, url: extra.url || '', key: extra.key || ''
+    });
+    if (st.usage.calls.length > MAXCALL) st.usage.calls = st.usage.calls.slice(-MAXCALL);
     return true;
   }
 
@@ -547,10 +737,20 @@ var MH = (function () {
         for (var i = 0; i < st.models.length; i++) {
           if (st.models[i].pid === p.id) { n++; if (st.models[i].enabled) en++; }
         }
+        var ks = keysOf(p), sts = keyStates(p), kslots = [];
+        for (var k = 0; k < ks.length; k++) {
+          var ks2 = sts[k] || {};
+          kslots.push({
+            i: k + 1, mask: mask(ks[k]),
+            ok: (ks2.ok === undefined ? null : ks2.ok),
+            fails: ks2.fails || 0, cooldown: ks2.cooldown || 0,
+            err: ks2.err || '', hits: ks2.hits || 0, last: ks2.last || 0
+          });
+        }
         return {
           id: p.id, name: p.name, type: p.type, base: p.base,
-          keyMask: mask(p.key), ok: p.ok, lastErr: p.lastErr || '',
-          models: n, enabled: en, lastSync: p.lastSync || 0
+          keyMask: mask(ks[0] || p.key), keyCount: ks.length, keys: kslots, rr: p.rr || 0,
+          ok: p.ok, lastErr: p.lastErr || '', models: n, enabled: en, lastSync: p.lastSync || 0
         };
       }),
       models: st.models.map(function (m) {
@@ -565,6 +765,7 @@ var MH = (function () {
       }),
       usage: usageStats(st),
       logs: st.logs || [],
+      requests: ((st.usage || {}).calls || []).slice(-200),
       now: t
     };
   }
@@ -633,12 +834,13 @@ var MH = (function () {
   }
 
   return {
-    KEY: KEY, now: now, dflt: dflt, load: load, save: save, log: log, uid: uid,
+    KEY: KEY, MH_VER_: (typeof MH_VER_ !== 'undefined' ? MH_VER_ : ''), KEY_AGNES_LIST: KEY_AGNES_LIST, now: now, dflt: dflt, load: load, save: save, reload: reload, log: log, uid: uid,
     mask: mask, trimBase: trimBase, pOf: pOf,
+    keysOf: keysOf, keyStates: keyStates, keyPick: keyPick, keyFail: keyFail, keyOk: keyOk,
     urlModels: urlModels, urlChat: urlChat, urlGemini: urlGemini,
     authHeaders: authHeaders, bodyChat: bodyChat, reqJson: reqJson, fromB64: fromB64,
     parseModels: parseModels, extractText: extractText, errText: errText,
-    discover: discover, probe: probe, applyProbe: applyProbe,
+    discover: discover, probe: probe, applyProbe: applyProbe, syncModels: syncModels, isMediaModel: isMediaModel,
     usageCopy: usageCopy, usageDaily: usageDaily, fmtT: fmtT,
     recordUsage: recordUsage, usageStats: usageStats, dayKey: dayKey,
     rank: rank, candidates: candidates, pick: pick, isStale: isStale,
@@ -701,21 +903,59 @@ function MH_GW() {
     });
   }
 
-  /* ---------------- 模型清单 ---------------- */
-  if (path === '/models' && method === 'GET') {
-    var data = [];
-    var seen = {};
-    for (var i = 0; i < st.models.length; i++) {
-      var m = st.models[i];
+  /* ---------------- 模型清单 ----------------
+   * 跟随上游：清单过期时先现场拉一次上游（最多 12 秒），再把最新池子返回。
+   * 客户端（ChatBox / OpenCat 等）点「拉取模型」就能拿到上游当前全部模型。 */
+  var modelListServed = false;
+  function replyModels() {
+    if (modelListServed) return;
+    modelListServed = true;
+    var s3 = MH.load();
+    var data = [], seen = {};
+    for (var i = 0; i < s3.models.length; i++) {
+      var m = s3.models[i];
       if (!m.enabled) continue;
-      if (!MH.pOf(st, m.pid)) continue;
+      if (!MH.pOf(s3, m.pid)) continue;
       var id = MH.publicName(m);
       if (seen[id]) continue;
       seen[id] = 1;
-      var p = MH.pOf(st, m.pid);
+      var p = MH.pOf(s3, m.pid);
       data.push({ id: id, object: 'model', created: 0, owned_by: p ? p.name : 'modelhub' });
     }
     return json({ object: 'list', data: data });
+  }
+
+  function refreshModels(st0, cb) {
+    var ps = st0.providers.slice(0, 4);
+    var i = 0;
+    (function next() {
+      if (i >= ps.length) return cb();
+      var p = ps[i++];
+      MH.discover(p, function (err, list) {
+        var s2 = MH.load();
+        var p2 = MH.pOf(s2, p.id);
+        if (p2) { p2.lastSync = MH.now(); p2.ok = !err; p2.lastErr = err || ''; }
+        if (!err && list && list.length) MH.syncModels(s2, p.id, list, true);
+        MH.save(s2);
+        next();
+      });
+    })();
+  }
+
+  if (path === '/models' && method === 'GET') {
+    var staleMs = (st.cfg.staleMin || 5) * 60000;
+    var needFresh = false;
+    for (var fi = 0; fi < st.providers.length; fi++) {
+      var pp = st.providers[fi];
+      if (!MH.keysOf(pp).length) continue;
+      if (!pp.lastSync || (MH.now() - pp.lastSync) > staleMs) { needFresh = true; break; }
+    }
+    if (needFresh && st.cfg.followUpstream !== false) {
+      var to = setTimeout(function () { replyModels(); }, 12000);
+      refreshModels(st, function () { clearTimeout(to); replyModels(); });
+      return;
+    }
+    return replyModels();
   }
 
   /* ---------------- 路由核心 ---------------- */
@@ -773,52 +1013,93 @@ function MH_GW() {
       wait(backoff + Math.floor(Math.random() * 300)).then(run);
     }
 
-    function fetchUp(p0, up, pick, outModel, t1) {
-      var pDone = false;
-      $task.fetch({ url: up.url, method: 'POST', headers: MH.authHeaders(p0), body: up.body }).then(function (r) {
-        if (pDone) return; pDone = true;
-        var lat = MH.now() - t1;
-        var st2 = MH.load();
-        var m2 = findModel(st2, pick.id);
-        if (r.statusCode < 200 || r.statusCode >= 300) {
-          if (m2) MH.applyProbe(st2, m2, 'HTTP ' + r.statusCode, lat);
-          m2.cooldown = MH.now() + Math.min(15000, baseMs * Math.pow(2, Math.min(3, Math.max(0, (m2.fails || 1) - 1))));
-          tried[pick.id] = (tried[pick.id] || 0) + 1;
-          MH.log(st2, '[gw] ' + p0.name + '/' + pick.name + ' HTTP ' + r.statusCode + ' → 自动重试（第 ' + attempts + ' 次，错误不返回 App）');
-          bump(st2, m2); MH.save(st2);
-          scheduleNext();
-        } else {
-          var payload = toOpenAI(p0, r.body, outModel, pick.name);
-          if (!payload) {
-            if (m2) MH.applyProbe(st2, m2, '上游返回无法解析', lat);
-          m2.cooldown = MH.now() + Math.min(15000, baseMs * Math.pow(2, Math.min(3, Math.max(0, (m2.fails || 1) - 1))));
-            tried[pick.id] = (tried[pick.id] || 0) + 1;
-            MH.log(st2, '[gw] ' + p0.name + '/' + pick.name + ' 返回无法解析 → 自动重试');
+    /* 上游请求：同一模型先在本账号，账号级失败（401/403/429）立刻换下一个账号
+     * —— 即「多账号轮巡」，对上游模型名保持不变，客户端完全无感 */
+    function fetchUp(p0, pick, outModel, t0) {
+      var ks = MH.keysOf(p0);
+      var skip = [];
+      var settled = false;
+      attempt();
+      function attempt() {
+        if (settled) return;
+        var idx = MH.keyPick(p0, skip);
+        if (idx < 0) { settled = true; return failPick('没有可用账号（Key）'); }
+        skip.push(idx);
+        var key = ks[idx];
+        var up = buildUpstream(p0, pick, reqObj, pick.name);
+        if (up.err) { settled = true; return failPick('请求体无效'); }
+        var t1 = MH.now();
+        $task.fetch({ url: up.url, method: 'POST', headers: MH.authHeaders(p0, idx), body: up.body })
+          .then(function (r) {
+            if (settled) return;
+            var lat = MH.now() - t1;
+            var st2 = MH.load();
+            var m2 = findModel(st2, pick.id);
+            if (r.statusCode < 200 || r.statusCode >= 300) {
+              MH.keyFail(p0, idx, r.statusCode, MH.errText(r.statusCode, r.body));
+              // 账号级错误 → 立刻换账号，同模型原样重发（模型名不变）
+              if ((r.statusCode === 401 || r.statusCode === 403 || r.statusCode === 429) && skip.length < ks.length) {
+                MH.log(st2, '[gw] ' + p0.name + ' 账号' + (idx + 1) + ' HTTP ' + r.statusCode + ' → 换账号重试（模型 ' + pick.name + ' 不变）');
+                MH.save(st2);
+                return attempt();
+              }
+              // 所有账号都不行 / 服务端本身挂了 → 记模型失败，走换模型 + 退避
+              if (m2) MH.applyProbe(st2, m2, 'HTTP ' + r.statusCode, lat);
+              m2.cooldown = MH.now() + Math.min(15000, baseMs * Math.pow(2, Math.min(3, Math.max(0, (m2.fails || 1) - 1))));
+              tried[pick.id] = (tried[pick.id] || 0) + 1;
+              MH.recordUsage(st2, pick.id, {}, { ms: MH.now() - t0, retries: Math.max(0, attempts - 1), ok: false,
+                pid: p0.id, pname: p0.name, model: pick.name, slot: idx, status: r.statusCode, url: up.url, key: MH.mask(key) });
+              MH.log(st2, '[gw] ' + p0.name + '/' + pick.name + ' HTTP ' + r.statusCode + '（账号 ' + (idx + 1) + '/' + ks.length + '）→ 自动重试');
+              bump(st2, m2); MH.save(st2);
+              settled = true;
+              scheduleNext();
+              return;
+            }
+            var payload = toOpenAI(p0, r.body, outModel, pick.name);
+            if (!payload) {
+              if (m2) MH.applyProbe(st2, m2, '上游返回无法解析', lat);
+              tried[pick.id] = (tried[pick.id] || 0) + 1;
+              MH.log(st2, '[gw] ' + p0.name + '/' + pick.name + ' 返回无法解析 → 自动重试');
+              bump(st2, m2); MH.save(st2);
+              settled = true;
+              scheduleNext();
+              return;
+            }
+            st2 = MH.load(); m2 = findModel(st2, pick.id);
+            var usage = payload.usage || {};
+            MH.recordUsage(st2, pick.id, usage, { ms: MH.now() - t0, retries: Math.max(0, attempts - 1), ok: true,
+              pid: p0.id, pname: p0.name, model: pick.name, slot: idx, status: 200, url: up.url, key: MH.mask(key) });
+            if (m2) { m2.ok = true; m2.err = ''; m2.fails = 0; m2.cooldown = 0; m2.lat = lat; m2.checkedAt = MH.now(); }
+            MH.log(st2, '[gw] → ' + p0.name + '/' + pick.name + ' ' + lat + 'ms · ' + (usage.total_tokens || 0) + 'tk · 账号' + (idx + 1) +
+              ((attempts - 1) > 0 ? ' · 自动重试 ' + (attempts - 1) + ' 次后成功' : ''));
             bump(st2, m2); MH.save(st2);
+            settled = true;
+            if (reqObj.stream) sse(payload, outModel); else json(payload);
+          }, function (e) {
+            if (settled) return;
+            var st3 = MH.load();
+            var m3 = findModel(st3, pick.id);
+            var msg = (e && e.error) || '网络错误';
+            MH.keyFail(p0, idx, 0, msg);
+            if (m3) MH.applyProbe(st3, m3, msg, MH.now() - t1);
+            tried[pick.id] = (tried[pick.id] || 0) + 1;
+            MH.recordUsage(st3, pick.id, {}, { ms: MH.now() - t0, retries: Math.max(0, attempts - 1), ok: false,
+              pid: p0.id, pname: p0.name, model: pick.name, slot: idx, status: 0, url: '', key: MH.mask(key) });
+            MH.log(st3, '[gw] ' + p0.name + '/' + pick.name + ' 异常 ' + msg + ' → 自动重试');
+            bump(st3, m3); MH.save(st3);
+            settled = true;
             scheduleNext();
-            return;
-          }
-          st2 = MH.load(); m2 = findModel(st2, pick.id);
-          var usage = payload.usage || {};
-          MH.recordUsage(st2, pick.id, usage, { ms: MH.now() - t0, retries: Math.max(0, attempts - 1), ok: true });
-          if (m2) { m2.ok = true; m2.err = ''; m2.fails = 0; m2.cooldown = 0; m2.lat = lat; m2.checkedAt = MH.now(); }
-          MH.log(st2, '[gw] → ' + p0.name + '/' + pick.name + ' ' + lat + 'ms · ' + (usage.total_tokens || 0) + 'tk' +
-            ((attempts - 1) > 0 ? ' · 自动重试 ' + (attempts - 1) + ' 次后成功' : ''));
-          bump(st2, m2); MH.save(st2);
-          if (reqObj.stream) sse(payload, outModel); else json(payload);
-        }
-      }, function (e) {
-        if (pDone) return; pDone = true;
-        var st3 = MH.load();
-        var m3 = findModel(st3, pick.id);
-        var msg = (e && e.error) || '网络错误';
-        if (m3) MH.applyProbe(st3, m3, msg, MH.now() - t1);
-          m3.cooldown = MH.now() + Math.min(15000, baseMs * Math.pow(2, Math.min(3, Math.max(0, (m3.fails || 1) - 1))));
-        tried[pick.id] = (tried[pick.id] || 0) + 1;
-        MH.log(st3, '[gw] ' + p0.name + '/' + pick.name + ' 异常 ' + msg + ' → 自动重试');
-        bump(st3, m3); MH.save(st3);
+          });
+      }
+      function failPick(reason) {
+        // 这个模型彻底不可用 → 记一笔，去试下一个模型
+        var st4 = MH.load();
+        MH.recordUsage(st4, pick.id, {}, { ms: MH.now() - t0, retries: Math.max(0, attempts - 1), ok: false,
+          pid: p0.id, pname: p0.name, model: pick.name, slot: -1, status: 0, url: '', key: '' });
+        MH.log(st4, '[gw] ' + p0.name + '/' + pick.name + ' ' + reason + ' → 自动重试');
+        MH.save(st4);
         scheduleNext();
-      });
+      }
     }
 
     function run() {
@@ -845,9 +1126,7 @@ function MH_GW() {
       var p0 = MH.pOf(s2, pick.pid);
       // overrideModel（默认开）：响应里一律显示真实模型名；客户端填的随便名不外泄
       var outModel = s2.cfg.overrideModel === false ? (want || MH.publicName(pick)) : MH.publicName(pick);
-      var up = buildUpstream(p0, pick, reqObj, pick.name);
-      if (up.err) { giveUp('请求体无效'); return; }
-      fetchUp(p0, up, pick, outModel, MH.now());
+      fetchUp(p0, pick, outModel, t0);
     }
 
     run();

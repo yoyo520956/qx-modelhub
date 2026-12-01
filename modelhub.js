@@ -1,12 +1,12 @@
 /*!
- * ModelHub v1.2.4 — Quantumult X 本地模型路由（rewrite 架构，不需要本地服务器）
- * 生成时间: 2026-11-28 09:50
+ * ModelHub v1.2.5 — Quantumult X 本地模型路由（rewrite 架构，不需要本地服务器）
+ * 生成时间: 2026-12-01 19:22
  * 本文件由 build.py 自动生成，请勿直接编辑；改 src/ 后重新构建。
  */
 // ===== 版本 =====
-var MH_VER_ = "1.2.4";
+var MH_VER_ = "1.2.5";
 // ===== 面板 UI（内联 HTML）=====
-var MH_HTML_ = "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1\">\n<meta name=\"theme-color\" content=\"#0a0b0e\">\n<meta name=\"apple-mobile-web-app-capable\" content=\"yes\">\n<title>ModelHub · 本地模型路由</title>\n<style>\n:root{\n  --bg:#0a0b0e; --bg2:#111318; --card:#15181f; --card2:#1b1f28;\n  --line:#232833; --line2:#2e3542;\n  --tx:#e8ecf3; --tx2:#9aa4b5; --tx3:#5f6a7d;\n  --ac:#5b8cff; --ac2:#7aa2ff; --ok:#3ddc97; --bad:#ff5c5c; --warn:#ffb648;\n  --r:14px;\n}\n*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}\nhtml,body{margin:0;padding:0;background:var(--bg);color:var(--tx);\n  font:15px/1.5 -apple-system,BlinkMacSystemFont,\"SF Pro Text\",\"PingFang SC\",\"Helvetica Neue\",sans-serif;\n  -webkit-font-smoothing:antialiased;overscroll-behavior-y:none}\nbody{padding-bottom:calc(72px + env(safe-area-inset-bottom))}\na{color:var(--ac);text-decoration:none}\n/* ---------- top ---------- */\n.top{position:sticky;top:0;z-index:50;background:rgba(10,11,14,.82);\n  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);\n  border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}\n.top-row{display:flex;align-items:center;gap:10px}\n.logo{font-weight:700;font-size:17px;letter-spacing:-.3px;display:flex;align-items:center;gap:8px}\n.logo i{width:9px;height:9px;border-radius:50%;background:var(--tx3);display:inline-block;\n  box-shadow:0 0 0 0 rgba(61,220,151,.5);transition:.3s}\n.logo i.on{background:var(--ok);box-shadow:0 0 0 4px rgba(61,220,151,.14)}\n.logo i.dead{background:var(--bad);box-shadow:0 0 0 4px rgba(255,92,92,.14)}\n.spacer{flex:1}\n.hint{font-size:11.5px;color:var(--tx3);margin-top:3px}\n/* ---------- buttons ---------- */\n.btn{appearance:none;border:1px solid var(--line2);background:var(--card2);color:var(--tx);\n  padding:8px 13px;border-radius:10px;font-size:13.5px;font-weight:500;cursor:pointer;\n  transition:.16s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}\n.btn:active{transform:scale(.97)}\n.btn:hover{border-color:#3b4454}\n.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}\n.btn.pri:hover{background:var(--ac2);border-color:var(--ac2)}\n.btn.danger{color:var(--bad);border-color:rgba(255,92,92,.32)}\n.btn.danger:hover{background:rgba(255,92,92,.1)}\n.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:8px}\n.btn.ghost{background:transparent}\n.btn:disabled{opacity:.42;cursor:not-allowed}\n.btn.busy{position:relative;color:transparent!important}\n.btn.busy::after{content:\"\";position:absolute;inset:0;margin:auto;width:14px;height:14px;\n  border:2px solid rgba(255,255,255,.32);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}\n@keyframes sp{to{transform:rotate(360deg)}}\n/* ---------- layout ---------- */\nmain{padding:16px;max-width:860px;margin:0 auto}\nsection{display:none;animation:fade .22s ease}\nsection.active{display:block}\n@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}\n.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}\n.card.tight{padding:0;overflow:hidden}\n.card-h{font-size:12.5px;font-weight:600;letter-spacing:0;\n  color:var(--tx3);margin:0 0 10px}\n.row{display:flex;align-items:center;gap:10px}\n.wrap{flex-wrap:wrap}\n/* ---------- overview ---------- */\n.gw{background:linear-gradient(135deg,#17203a,#111827 60%,#15181f);\n  border:1px solid #26304a;border-radius:var(--r);padding:15px;margin-bottom:12px;position:relative;overflow:hidden}\n.gw::after{content:\"\";position:absolute;right:-40px;top:-40px;width:130px;height:130px;border-radius:50%;\n  background:radial-gradient(circle,rgba(91,140,255,.26),transparent 70%)}\n.gw .lbl{font-size:12px;color:#8ea0c8;letter-spacing:0;font-weight:600}\n.gw .url{font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;margin-top:7px;\n  word-break:break-all;color:#dbe6ff;background:rgba(0,0,0,.28);padding:9px 11px;border-radius:9px;\n  border:1px solid rgba(255,255,255,.06)}\n.gw .tok{font-size:11.5px;color:#8ea0c8;margin-top:8px}\n.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}\n.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 10px;text-align:center}\n.stat b{display:block;font-size:22px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}\n.stat span{font-size:11px;color:var(--tx3);display:block;margin-top:2px}\n/* ---------- list ---------- */\n.item{display:flex;align-items:center;gap:11px;padding:12px 14px;border-bottom:1px solid var(--line)}\n.item:last-child{border-bottom:0}\n.item .main{flex:1;min-width:0}\n.item .t{font-size:14.5px;font-weight:560;display:flex;align-items:center;gap:7px;flex-wrap:wrap}\n.item .s{font-size:12px;color:var(--tx3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}\n.tag{font-size:10.5px;padding:2px 7px;border-radius:20px;font-weight:600;letter-spacing:.02em;\n  background:var(--card2);color:var(--tx2);border:1px solid var(--line2)}\n.tag.ok{color:var(--ok);border-color:rgba(61,220,151,.3);background:rgba(61,220,151,.08)}\n.tag.bad{color:var(--bad);border-color:rgba(255,92,92,.3);background:rgba(255,92,92,.08)}\n.tag.warn{color:var(--warn);border-color:rgba(255,182,72,.3);background:rgba(255,182,72,.08)}\n.tag.ac{color:var(--ac2);border-color:rgba(91,140,255,.3);background:rgba(91,140,255,.08)}\n.dot{width:7px;height:7px;border-radius:50%;background:var(--tx3);flex:none}\n.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}\n/* switch */\n.sw{width:44px;height:26px;border-radius:20px;background:#2a3040;position:relative;flex:none;\n  align-self:flex-start;margin-top:2px;\n  cursor:pointer;transition:.2s;border:1px solid transparent}\n.sw::after{content:\"\";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;\n  background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.4)}\n.sw.on{background:var(--ok)}\n.sw.on::after{transform:translateX(18px)}\n/* form */\nlabel.f{display:block;font-size:12px;color:var(--tx2);margin:0 0 6px;font-weight:500}\ninput[type=text],input[type=password],input[type=number],select,textarea{\n  width:100%;background:var(--bg2);border:1px solid var(--line2);color:var(--tx);\n  padding:10px 12px;border-radius:10px;font-size:14px;font-family:inherit;outline:none;transition:.16s;\n  -webkit-appearance:none;appearance:none}\ninput:focus,select:focus,textarea:focus{border-color:var(--ac);background:#0e1118}\nselect{background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239aa4b5' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E\");\n  background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}\n.fg{margin-bottom:11px}\n.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}\n/* GitHub 风用量仪表盘 */\n.u4{display:grid;grid-template-columns:1fr 1fr;gap:10px}\n.ucard{background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:12px}\n.ucard b{font-size:21px;font-weight:700;letter-spacing:-.4px;display:block;line-height:1.15}\n.ucard span{font-size:11px;color:var(--tx3);display:block;margin-top:3px}\n.ucard i{font-style:normal;font-size:11.5px;color:var(--tx2);display:block;margin-top:5px}\n.ucard.hl{background:linear-gradient(135deg,rgba(91,140,255,.16),rgba(61,220,151,.08));border-color:rgba(91,140,255,.35)}\n.ucard.hl b{background:linear-gradient(90deg,#8fb4ff,#3ddc97);-webkit-background-clip:text;-webkit-text-fill-color:transparent}\n.hbars{display:flex;align-items:flex-end;gap:3px;height:64px;padding:6px 2px}\n.hbars div{flex:1;border-radius:2.5px 2.5px 0 0;min-height:2px;background:linear-gradient(180deg,#5b8cff,#3d5fbd);opacity:.92;transition:height .25s}\n.hbars div.z{background:var(--line2);opacity:.5}\n.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,10px);gap:3px;margin:6px 0 2px}\n.heat .c{width:10px;height:10px;border-radius:2.5px;background:var(--line2)}\n.heat .c.l1{background:#0e4429}.heat .c.l2{background:#006d32}.heat .c.l3{background:#26a641}.heat .c.l4{background:#39d353}\n.hnote{display:flex;justify-content:space-between;font-size:10.5px;color:var(--tx3);margin-top:7px}\n.hnote i{display:inline-block;width:10px;height:10px;border-radius:2.5px;vertical-align:-1px;margin-left:3px}\n.clog .row{padding:7px 0;border-bottom:1px solid var(--line)}\n.clog .row:last-child{border-bottom:0}\n.clog .ok{color:var(--ok)}.clog .no{color:var(--bad)}\n.clog .rt{color:var(--warn)}\n.presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}\n.chip{font-size:12px;padding:5px 10px;border-radius:20px;background:var(--card2);\n  border:1px solid var(--line2);cursor:pointer;color:var(--tx2);transition:.15s;white-space:nowrap}\n.chip:hover{border-color:var(--ac);color:var(--tx)}\n.chip.on{background:rgba(91,140,255,.14);border-color:var(--ac);color:var(--ac2)}\n/* model picker */\n.picker{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.62);backdrop-filter:blur(6px);\n  -webkit-backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center}\n.picker.on{display:flex}\n.sheet{background:var(--bg2);width:100%;max-width:640px;max-height:86vh;border-radius:18px 18px 0 0;\n  display:flex;flex-direction:column;border:1px solid var(--line2);border-bottom:0;\n  animation:up .26s cubic-bezier(.22,1,.36,1);padding-bottom:env(safe-area-inset-bottom)}\n@keyframes up{from{transform:translateY(100%)}to{transform:none}}\n.sheet-h{padding:16px 16px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}\n.sheet-b{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 0;flex:1;min-height:0}\n.sheet-f{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:9px;flex:none}\n.pk{display:flex;align-items:center;gap:10px;padding:11px 16px;cursor:pointer}\n.pk:hover{background:var(--card)}\n.pk .cb{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line2);flex:none;\n  display:flex;align-items:center;justify-content:center;transition:.15s}\n.pk.on .cb{background:var(--ac);border-color:var(--ac)}\n.pk.on .cb::after{content:\"\";width:5px;height:9px;border:2px solid #fff;border-top:0;border-left:0;\n  transform:rotate(45deg) translateY(-1px)}\n/* toast */\n.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,14px);\n  background:#232a36;color:#fff;padding:10px 17px;border-radius:11px;font-size:13.5px;z-index:400;\n  opacity:0;pointer-events:none;transition:.25s;max-width:88vw;text-align:center;\n  border:1px solid var(--line2);box-shadow:0 8px 30px rgba(0,0,0,.5)}\n.toast.on{opacity:1;transform:translate(-50%,0)}\n.toast.err{background:#3a1d1d;border-color:#5c2626}\n.toast.ok{background:#14342a;border-color:#1d5c46}\n/* tabbar */\n.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;\n  background:rgba(12,14,18,.9);backdrop-filter:blur(22px) saturate(180%);\n  -webkit-backdrop-filter:blur(22px) saturate(180%);border-top:1px solid var(--line);\n  padding-bottom:env(safe-area-inset-bottom)}\n.tabs button{flex:1;appearance:none;background:none;border:0;color:var(--tx3);font-size:10.5px;\n  padding:9px 0 7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;\n  font-family:inherit;transition:.15s}\n.tabs button .ic{font-size:18px;line-height:1;filter:grayscale(1) opacity(.55);transition:.15s}\n.tabs button.on{color:var(--ac2)}\n.tabs button.on .ic{filter:none}\n.empty{text-align:center;padding:38px 20px;color:var(--tx3);font-size:13.5px;line-height:1.7}\n.empty b{display:block;font-size:15px;color:var(--tx2);margin-bottom:5px;font-weight:600}\npre.log{font:11.5px/1.55 ui-monospace,Menlo,monospace;color:var(--tx2);margin:0;\n  padding:12px 14px;max-height:64vh;overflow:auto;white-space:pre-wrap;word-break:break-all}\n.bars{display:flex;gap:3px;align-items:flex-end;height:46px;margin:10px 0 8px}\n.bars>div{flex:1;background:linear-gradient(180deg,#5b8cff,#33509e);border-radius:2px;\n  min-height:2px;transition:.25s;opacity:.9}\n.bars>div:hover{opacity:1;background:linear-gradient(180deg,#7aa2ff,#3d63c4)}\n.bar{height:3px;border-radius:3px;background:var(--line2);overflow:hidden;margin-top:7px}\n.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ok));transition:.3s}\n.warnbox{background:rgba(255,182,72,.07);border:1px solid rgba(255,182,72,.22);border-radius:11px;\n  padding:11px 13px;font-size:12.5px;color:#e8c98c;line-height:1.65;margin-bottom:12px}\n.warnbox b{color:var(--warn)}\n</style>\n</head>\n<body>\n<div class=\"top\">\n  <div class=\"top-row\">\n    <div class=\"logo\"><i id=\"dot\"></i>ModelHub</div>\n    <div class=\"spacer\"></div>\n    <button class=\"btn sm\" id=\"btnCheck\">检测</button>\n    <button class=\"btn sm pri\" id=\"btnAdd\">+ 提供商</button>\n  </div>\n  <div class=\"hint\" id=\"sub\">本地模型路由 · 加载中…</div>\n</div>\n<main>\n  <section id=\"s-ov\" class=\"active\"></section>\n  <section id=\"s-pv\"></section>\n  <section id=\"s-md\"></section>\n  <section id=\"s-rt\"></section>\n  <section id=\"s-us\"></section>\n  <section id=\"s-lg\"></section>\n</main>\n<div class=\"tabs\">\n  <button data-t=\"ov\" class=\"on\"><span class=\"ic\">◈</span>概览</button>\n  <button data-t=\"pv\"><span class=\"ic\">☁</span>提供商</button>\n  <button data-t=\"md\"><span class=\"ic\">▤</span>模型</button>\n  <button data-t=\"rt\"><span class=\"ic\">⇄</span>路由</button>\n  <button data-t=\"us\"><span class=\"ic\">▥</span>用量</button>\n  <button data-t=\"lg\"><span class=\"ic\">≡</span>日志</button>\n</div>\n<div class=\"picker\" id=\"picker\">\n  <div class=\"sheet\">\n    <div class=\"sheet-h\">\n      <div style=\"flex:1\">\n        <div style=\"font-weight:600;font-size:15px\" id=\"pkTitle\">发现模型</div>\n        <div style=\"font-size:12px;color:var(--tx3);margin-top:2px\" id=\"pkSub\"></div>\n      </div>\n      <button class=\"btn sm ghost\" id=\"pkAll\">全选</button>\n    </div>\n    <div class=\"sheet-b\" id=\"pkBody\"></div>\n    <div class=\"sheet-f\">\n      <button class=\"btn\" id=\"pkCancel\" style=\"flex:1\">取消</button>\n      <button class=\"btn pri\" id=\"pkOk\" style=\"flex:2\">添加所选</button>\n    </div>\n  </div>\n</div>\n<div class=\"toast\" id=\"toast\"></div>\n<script>\n/* ============ 基础 ============ */\nvar S = null, TAB = 'ov', PICK = [], PKPID = '';\nvar P = location.pathname; if(!/\\/$/.test(P)) P = P.replace(/[^/]*$/,'');\nvar API = (P.replace(/\\/$/,'')) + '/api/';\nvar MOCK = (location.protocol==='file:') || /[?&]mock=1/.test(location.search);\n\nfunction $(s){return document.querySelector(s)}\nfunction h(s){ // 转义\n  if(s===null||s===undefined) return '';\n  return String(s).replace(/[&<>\"']/g, function(c){\n    return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c];\n  });\n}\nfunction fmtNum(n){\n  n = n||0;\n  if(n>=1e9) return (n/1e9).toFixed(1)+'B';\n  if(n>=1e6) return (n/1e6).toFixed(1)+'M';\n  if(n>=1e3) return (n/1e3).toFixed(n>=1e4?0:1)+'k';\n  return String(n);\n}\nfunction ms(v){ if(!v||v<0) return '—'; return v<1000? v+'ms' : (v/1000).toFixed(v<10000?2:1)+'s'; }\nfunction ago(t){\n  if(!t) return '从未';\n  var d=Date.now()-t; if(d<0) d=0;\n  if(d<60000) return Math.max(1,Math.round(d/1000))+'s 前';\n  if(d<3600000) return Math.round(d/60000)+'m 前';\n  if(d<86400000) return Math.round(d/3600000)+'h 前';\n  return Math.round(d/86400000)+'d 前';\n}\nfunction toast(msg, kind){\n  var t=$('#toast'); t.textContent=msg; t.className='toast on'+(kind?' '+kind:'');\n  clearTimeout(t._t); t._t=setTimeout(function(){t.className='toast'}, 2600);\n}\n\n/* ============ API ============ */\nfunction api(path, body){\n  if(MOCK) return mockApi(path, body);\n  var q = '';\n  if(body){\n    var parts = [];\n    for(var k in body){\n      var v = body[k];\n      if(v === undefined || v === null) continue;\n      if(Object.prototype.toString.call(v) === '[object Array]') v = v.join('|');\n      parts.push(encodeURIComponent(k)+'='+encodeURIComponent(v));\n    }\n    if(parts.length) q = '?' + parts.join('&');\n  }\n  return fetch(API+path+q, {method:'GET', cache:'no-store'}).then(function(r){ return r.json(); })\n    .catch(function(e){ return {ok:false, err:'网络错误: '+e.message}; });\n}\n\n/* ============ 渲染 ============ */\nfunction load(){\n  api('state').then(function(d){\n    if(!d || !d.ok){ $('#sub').textContent = '读取失败：'+((d&&d.err)||'未知'); return; }\n    S = d; render();\n  });\n}\n\nfunction render(){\n  if(!S) return;\n  var st=S.stats||{};\n  $('#dot').className = st.healthy>0 ? 'on' : (st.enabled>0?'dead':'');\n  $('#sub').textContent = '可用 '+st.healthy+' / 已启用 '+st.enabled+' / 共 '+st.total+\n    ' · 最快 '+(st.fastest? st.fastest+' ('+ms(st.fastestMs)+')' : '—');\n  ({ov:renderOv, pv:renderPv, md:renderMd, rt:renderRt, us:renderUs, lg:renderLg})[TAB]();\n  $('#s-ov').className = TAB==='ov'?'active':'';\n  $('#s-pv').className = TAB==='pv'?'active':'';\n  $('#s-md').className = TAB==='md'?'active':'';\n  $('#s-rt').className = TAB==='rt'?'active':'';\n  $('#s-us').className = TAB==='us'?'active':'';\n  $('#s-lg').className = TAB==='lg'?'active':'';\n}\n\n/* ---------- 概览 ---------- */\nfunction renderOv(){\n  var st=S.stats||{}, cfg=S.cfg||{};\n  var gw = (S.gwBase||'');\n  var html = '';\n  html += '<div class=\"gw\">'\n    + '<div class=\"lbl\">网关地址 · OpenAI 兼容接口</div>'\n    + '<div class=\"url\" id=\"gwUrl\">'+h(gw)+'</div>'\n    + '<div class=\"tok\">API Key 填：'+(cfg.gwToken? '<span class=\"mono\">'+h(cfg.gwToken)+'</span>' : '<span style=\"color:#ffb648\">未设置（建议去路由页设一个）</span>')+'</div>'\n    + '<div class=\"row\" style=\"margin-top:11px;gap:8px\">'\n    +   '<button class=\"btn sm\" onclick=\"copyGw()\">复制地址</button>'\n    +   '<button class=\"btn sm\" onclick=\"copyKey()\">复制 Key</button>'\n    +   '<button class=\"btn sm ghost\" onclick=\"document.querySelector(\\'[data-t=rt]\\').click()\">路由设置</button>'\n    + '</div></div>';\n\n  // 精确接口清单\n  var base = gw.replace(/\\/$/,'');\n  html += '<div class=\"card\"><div class=\"card-h\">接口清单（精确端点 · 可逐个复制）</div>';\n  [\n    ['POST', base+'/chat/completions', '对话（OpenAI 兼容 · 自动重试）'],\n    ['GET',  base+'/models',            '模型列表（虚拟池全量）'],\n    ['GET',  base+'/health',            '网关健康'],\n    ['GET',  (base||'https://example.com').replace(/\\/v1$/,'')+'/mh/', '面板']\n  ].forEach(function(e){\n    var id = 'ep'+e[0]+'_'+encodeURIComponent(e[1]).replace(/%2F/g,'_').replace(/%/g,'');\n    html += '<div style=\"padding:8px 0;border-bottom:1px solid var(--line)\">'\n      + '<div class=\"row\" style=\"align-items:center;gap:8px\">'\n      + '<span style=\"font-size:10px;color:var(--ac2);border:1px solid rgba(91,140,255,.4);border-radius:4px;padding:1px 5px;flex:none\">'+e[0]+'</span>'\n      + '<span class=\"mono\" style=\"font-size:11.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap\" title=\"'+h(e[1])+'\">'+h(e[1])+'</span>'\n      + '<button class=\"btn sm ghost\" onclick=\"copyText(document.querySelector(\\'#'+id+'\\').value)\">复制</button></div>'\n      + '<input type=\"hidden\" id=\"'+id+'\" value=\"'+h(e[1])+'\">'\n      + '<div style=\"font-size:10.5px;color:var(--tx3);margin:3px 0 0 36px\">'+e[2]+'</div></div>';\n  });\n  html += '</div>';\n\n  html += '<div class=\"stats\">'\n    + '<div class=\"stat\"><b style=\"color:var(--ok)\">'+(st.healthy||0)+'</b><span>可用模型</span></div>'\n    + '<div class=\"stat\"><b>'+(st.enabled||0)+'</b><span>已启用</span></div>'\n    + '<div class=\"stat\"><b>'+(st.providers||0)+'</b><span>提供商</span></div>'\n    + '</div>';\n\n  // ---- Token 用量 ----\n  var us = S.usage || {today:{},week:{},month:{},byDay:[],tops:[],total:{}};\n  var maxT = 0;\n  (us.byDay||[]).forEach(function(x){ if(x.t>maxT) maxT=x.t; });\n  var bars = '';\n  (us.byDay||[]).forEach(function(x){\n    var hp = maxT ? Math.max(2, Math.round(x.t/maxT*100)) : 2;\n    bars += '<div title=\"'+h(x.d)+' · '+fmtNum(x.t)+' tokens · '+x.n+' 次\" style=\"height:'+hp+'%\"></div>';\n  });\n\n  html += '<div class=\"card\">'\n    + '<div class=\"row\" style=\"margin-bottom:10px\"><div class=\"card-h\" style=\"margin:0;flex:1\">Token 消耗</div>'\n    + '<button class=\"btn sm ghost\" onclick=\"resetUsage()\">重置</button></div>'\n    + '<div class=\"stats\" style=\"margin-bottom:0\">'\n    +   '<div class=\"stat\"><b>'+fmtNum(us.today&&us.today.t)+'</b><span>今日</span></div>'\n    +   '<div class=\"stat\"><b>'+fmtNum(us.week&&us.week.t)+'</b><span>近 7 天</span></div>'\n    +   '<div class=\"stat\"><b>'+fmtNum(us.month&&us.month.t)+'</b><span>近 30 天</span></div>'\n    + '</div>'\n    + '<div class=\"bars\">'+bars+'</div>'\n    + '<div class=\"row\" style=\"justify-content:space-between;font-size:11.5px;color:var(--tx3)\">'\n    +   '<span>14 天前</span><span>今日 · '+(us.today&&us.today.n||0)+' 次请求</span>'\n    + '</div>';\n\n  if(us.tops && us.tops.length){\n    html += '<div style=\"margin-top:12px;border-top:1px solid var(--line);padding-top:10px\">';\n    us.tops.slice(0,4).forEach(function(t){\n      html += '<div class=\"row\" style=\"justify-content:space-between;padding:3px 0\">'\n        + '<span style=\"font-size:12.5px;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62%\" class=\"mono\">'+h(t.name)+'</span>'\n        + '<span class=\"mono\" style=\"font-size:12px;color:var(--tx3)\">'+fmtNum(t.t)+' · '+t.n+'次</span>'\n        + '</div>';\n    });\n    html += '</div>';\n  }\n  html += '</div>';\n\n  var lastCheck = 0, anyEnabled=0;\n  (S.models||[]).forEach(function(m){ if(m.checkedAt>lastCheck) lastCheck=m.checkedAt; if(m.enabled) anyEnabled++; });\n\n  html += '<div class=\"card\">'\n    + '<div class=\"card-h\">状态</div>'\n    + '<div class=\"row\" style=\"justify-content:space-between;margin-bottom:9px\"><span style=\"font-size:13.5px;color:var(--tx2)\">最近检测</span><span class=\"mono\">'+ago(lastCheck)+'</span></div>'\n    + '<div class=\"row\" style=\"justify-content:space-between;margin-bottom:9px\"><span style=\"font-size:13.5px;color:var(--tx2)\">轮询间隔</span><span class=\"mono\">每 '+(S.cfg&&S.cfg.checkMin||10)+' 分钟</span></div>'\n    + '<div class=\"row\" style=\"justify-content:space-between\"><span style=\"font-size:13.5px;color:var(--tx2)\">路由策略</span><span class=\"mono\">'+h(stratName(S.cfg&&S.cfg.strategy))+'</span></div>'\n    + '</div>';\n\n  if(!(S.models||[]).length){\n    html += '<div class=\"card\"><div class=\"empty\"><b>还没有模型</b>先去「提供商」添加一个 API，输入 Key 后会自动拉取模型列表。</div></div>';\n  } else {\n    var top = (S.models||[]).filter(function(m){return m.enabled}).sort(function(a,b){\n      if((a.ok?0:1)!==(b.ok?0:1)) return (a.ok?0:1)-(b.ok?0:1);\n      return (a.lat||9e9)-(b.lat||9e9);\n    }).slice(0,3);\n    if(top.length){\n      html += '<div class=\"card tight\"><div class=\"card-h\" style=\"padding:13px 14px 8px;margin:0\">当前优先使用</div>';\n      top.forEach(function(m,i){\n        html += '<div class=\"item\"><div class=\"dot '+(m.ok===true?'ok':(m.ok===false?'bad':'warn'))+'\"></div>'\n          + '<div class=\"main\"><div class=\"t\">'+h(m.alias||m.name)+(i===0?' <span class=\"tag ac\">首选</span>':'')+'</div>'\n          + '<div class=\"s\">'+h(m.pname)+' · '+(m.ok===true?'正常':(m.ok===false?'失败':'未检测'))+'</div></div>'\n          + '<span class=\"mono\" style=\"color:var(--tx2)\">'+(m.ok===true?ms(m.lat):'—')+'</span></div>';\n      });\n      html += '</div>';\n    }\n  }\n\n  html += '<div class=\"warnbox\"><b>怎么用：</b>把任意 OpenAI 兼容客户端（ChatBox / OpenCat / NextChat / LobeChat / 自建脚本）的 Base URL 设成上面那个地址，Key 填网关 Key，模型选面板里添加过的名字即可。不管填哪个模型名，路由都会自动挑当前最快的可用线路。</div>';\n\n  $('#s-ov').innerHTML = html;\n}\n\nfunction resetUsage(){\n  if(!confirm('清零所有 Token 统计？模型和 Key 不受影响。')) return;\n  api('usage.reset',{}).then(function(d){ toast(d.ok?'已清零':'失败', d.ok?'ok':'err'); load(); });\n}\nfunction stratName(s){\n  return {latency:'最快可用', priority:'优先级', weight:'权重随机', rr:'轮询'}[s] || '最快可用';\n}\nfunction copyGw(){ copyText((S.gwBase||'')); }\nfunction copyKey(){ copyText((S.cfg&&S.cfg.gwToken)||''); }\nfunction copyText(t){\n  if(!t){ toast('没有内容可复制'); return; }\n  if(navigator.clipboard && navigator.clipboard.writeText){\n    navigator.clipboard.writeText(t).then(function(){toast('已复制','ok')},function(){fallbackCopy(t)});\n  } else fallbackCopy(t);\n}\nfunction fallbackCopy(t){\n  var a=document.createElement('textarea'); a.value=t; a.style.position='fixed'; a.style.opacity='0';\n  document.body.appendChild(a); a.select();\n  try{ document.execCommand('copy'); toast('已复制','ok'); }catch(e){ toast('复制失败，请手动选中'); }\n  document.body.removeChild(a);\n}\n\n/* ---------- 提供商 ---------- */\nvar PRESETS = [\n  {n:'OpenAI', t:'openai', b:'https://api.openai.com/v1'},\n  {n:'DeepSeek', t:'openai', b:'https://api.deepseek.com/v1'},\n  {n:'Kimi', t:'openai', b:'https://api.moonshot.cn/v1'},\n  {n:'智谱 GLM', t:'openai', b:'https://open.bigmodel.cn/api/paas/v4'},\n  {n:'通义', t:'openai', b:'https://dashscope.aliyuncs.com/compatible-mode/v1'},\n  {n:'硅基流动', t:'openai', b:'https://api.siliconflow.cn/v1'},\n  {n:'OpenRouter', t:'openai', b:'https://openrouter.ai/api/v1'},\n  {n:'Groq', t:'openai', b:'https://api.groq.com/openai/v1'},\n  {n:'Gemini', t:'gemini', b:'https://generativelanguage.googleapis.com/v1beta'},\n  {n:'Anthropic', t:'anthropic', b:'https://api.anthropic.com/v1'},\n  {n:'自定义', t:'openai', b:''}\n];\n\nvar FORM = {name:'', base:'', key:'', type:'openai', preset:-1};\n\nfunction renderPv(){\n  var html = '';\n  html += '<div class=\"card\" id=\"addCard\">'\n    + '<div class=\"card-h\">添加提供商</div>'\n    + '<div class=\"fg\"><label class=\"f\">预设</label><div class=\"presets\" id=\"presets\">';\n  PRESETS.forEach(function(p,i){\n    html += '<span class=\"chip'+(FORM.preset===i?' on':'')+'\" data-i=\"'+i+'\">'+h(p.n)+'</span>';\n  });\n  html += '</div></div>'\n    + '<div class=\"fg\"><label class=\"f\">名称</label><input type=\"text\" id=\"fName\" value=\"'+h(FORM.name)+'\" placeholder=\"例如 DeepSeek\"></div>'\n    + '<div class=\"fg\"><label class=\"f\">Base URL</label><input type=\"text\" id=\"fBase\" value=\"'+h(FORM.base)+'\" placeholder=\"https://api.deepseek.com/v1\" autocapitalize=\"off\" autocorrect=\"off\" spellcheck=\"false\"></div>'\n    + '<div class=\"fg\"><label class=\"f\">API Key</label><input type=\"password\" id=\"fKey\" value=\"'+h(FORM.key)+'\" placeholder=\"sk-...\" autocapitalize=\"off\" autocorrect=\"off\" spellcheck=\"false\"></div>'\n    + '<button class=\"btn pri\" id=\"btnSave\" style=\"width:100%;justify-content:center\">保存</button>'\n    + '<div style=\"font-size:11.5px;color:var(--tx3);margin-top:9px;line-height:1.6\">保存后自动拉取模型列表。Base URL 要填到版本号为止，例如 <span class=\"mono\">https://api.deepseek.com/v1</span></div>'\n    + '</div>';\n\n  var ps = S.providers||[];\n  if(!ps.length){\n    html += '<div class=\"card\"><div class=\"empty\"><b>暂无提供商</b>选个预设，填上 Key 就行。</div></div>';\n  } else {\n    html += '<div class=\"card tight\"><div class=\"card-h\" style=\"padding:13px 14px 8px;margin:0\">已添加 ('+ps.length+')</div>';\n    ps.forEach(function(p){\n      var n = (S.models||[]).filter(function(m){return m.pid===p.id}).length;\n      var en = (S.models||[]).filter(function(m){return m.pid===p.id&&m.enabled}).length;\n      html += '<div class=\"item\">'\n        + '<div class=\"dot '+(p.ok===true?'ok':(p.ok===false?'bad':''))+'\"></div>'\n        + '<div class=\"main\"><div class=\"t\">'+h(p.name)+' <span class=\"tag\">'+h(p.type)+'</span></div>'\n        + '<div class=\"s mono\">'+h(p.base)+'</div>'\n        + '<div class=\"s\">Key '+h(p.keyMask)+' · 模型 '+en+'/'+n+(p.lastErr?' · <span style=\"color:var(--bad)\">'+h(p.lastErr)+'</span>':'')+'</div></div>'\n        + '<div style=\"display:flex;flex-direction:column;gap:6px\">'\n        +   '<button class=\"btn sm\" onclick=\"syncP(\\''+p.id+'\\')\">拉取</button>'\n        +   '<button class=\"btn sm danger\" onclick=\"delP(\\''+p.id+'\\')\">删</button>'\n        + '</div></div>';\n    });\n    html += '</div>';\n  }\n  $('#s-pv').innerHTML = html;\n\n  // 表单状态：输入即存，重渲染自动回填\n  function syncForm(){\n    var n=$('#fName'), b=$('#fBase'), k=$('#fKey');\n    if(n) FORM.name = n.value;\n    if(b) FORM.base = b.value;\n    if(k) FORM.key  = k.value;\n  }\n  ['fName','fBase','fKey'].forEach(function(id){\n    var el=$('#'+id); if(el) el.addEventListener('input', syncForm);\n  });\n\n  $('#presets').addEventListener('click', function(e){\n    var c = e.target.closest('.chip'); if(!c) return;\n    var i = +c.dataset.i, pr = PRESETS[i];\n    Array.prototype.forEach.call($('#presets').children, function(x){x.classList.remove('on')});\n    c.classList.add('on');\n    FORM.preset = i; FORM.type = pr.t;\n    if(pr.b){ FORM.base = pr.b; if($('#fBase')) $('#fBase').value = pr.b; }\n    if(pr.n !== '自定义'){\n      FORM.name = pr.n;\n      if($('#fName')) $('#fName').value = pr.n;\n      if($('#fKey')) $('#fKey').focus();\n    }\n  });\n\n  $('#btnSave').addEventListener('click', function(){\n    syncForm();\n    var base = FORM.base.trim(), key = FORM.key.trim();\n    if(!base){ toast('先填 Base URL'); return; }\n    if(!key){ toast('先填 API Key'); return; }\n    var b = this; b.classList.add('busy'); b.disabled = true;\n    api('provider.add', {name: FORM.name.trim() || base, base: base, key: key, type: FORM.type}).then(function(d){\n      b.classList.remove('busy'); b.disabled = false;\n      if(!d.ok){ toast(d.err || '保存失败', 'err'); return; }\n      FORM.key = '';\n      toast('已保存，正在拉模型…', 'ok');\n      load();\n      api('provider.sync', {id: d.pid}).then(function(s2){\n        if(!s2.ok){ toast('拉取失败：' + (s2.err || '未知') + '｜可在列表里点「拉取」重试', 'err'); load(); return; }\n        if(s2.discovered && s2.discovered.length) openPicker(d.pid, s2.discovered, s2.models || []);\n        else toast('接口没返回模型列表', 'err');\n        load();\n      });\n    });\n  });\n}\n\nfunction syncP(id){\n  toast('正在拉取…');\n  api('provider.sync', {id:id}).then(function(d){\n    if(!d.ok){ toast(d.err||'拉取失败','err'); return; }\n    if(d.discovered && d.discovered.length) openPicker(id, d.discovered, d.models);\n    else toast('没有新模型');\n    load();\n  });\n}\nfunction delP(id){\n  if(!confirm('删除这个提供商和它的全部模型？')) return;\n  api('provider.del', {id:id}).then(function(d){ load(); toast(d.ok?'已删除':'失败', d.ok?'ok':'err'); });\n}\n\n/* ---------- 模型选择器 ---------- */\nfunction openPicker(pid, all, have){\n  PKPID = pid; PICK = [];\n  var exist = {}; (have||[]).forEach(function(m){ exist[m]=1 });\n  $('#pkTitle').textContent = '发现 '+all.length+' 个模型';\n  $('#pkSub').textContent = have&&have.length ? '已添加 '+have.length+' 个' : '全选后添加';\n  var html='';\n  all.forEach(function(n){\n    var on = !!exist[n];\n    html += '<div class=\"pk'+(on?' on':'')+'\" data-n=\"'+h(n)+'\"><div class=\"cb\"></div>'\n      + '<div style=\"flex:1;font-size:14px\" class=\"mono\">'+h(n)+'</div>'\n      + (on?'<span class=\"tag ok\">已有</span>':'')+'</div>';\n  });\n  $('#pkBody').innerHTML = html;\n  $('#picker').classList.add('on');\n  $('#pkBody').onclick = function(e){\n    var r = e.target.closest('.pk'); if(!r) return;\n    r.classList.toggle('on');\n  };\n}\n$('#pkAll').addEventListener('click', function(){\n  var all=Array.prototype.slice.call($('#pkBody').querySelectorAll('.pk'));\n  var anyOff=all.some(function(x){return !x.classList.contains('on')});\n  all.forEach(function(x){ x.classList.toggle('on', anyOff) });\n});\n$('#pkCancel').addEventListener('click', function(){ $('#picker').classList.remove('on') });\n$('#pkOk').addEventListener('click', function(){\n  var names = Array.prototype.slice.call($('#pkBody').querySelectorAll('.pk.on')).map(function(x){return x.dataset.n});\n  if(!names.length){ toast('没选任何模型'); return; }\n  var b=this; b.classList.add('busy');\n  api('model.add', {pid:PKPID, names:names}).then(function(d){\n    b.classList.remove('busy');\n    $('#picker').classList.remove('on');\n    toast(d.ok? ('已添加 '+names.length+' 个'):'失败', d.ok?'ok':'err');\n    load();\n  });\n});\n\n/* ---------- 模型列表 ---------- */\nvar MFILTER = '';\nfunction renderMd(){\n  var ms_ = S.models||[];\n  var html = '';\n  html += '<div class=\"card\" style=\"padding:11px 12px\">'\n    + '<input type=\"text\" id=\"mq\" placeholder=\"搜索模型 / 提供商\" value=\"'+h(MFILTER)+'\">'\n    + '<div class=\"row wrap\" style=\"margin-top:10px;gap:7px\">'\n    + '<button class=\"btn sm\" onclick=\"bulk(1)\">全启用</button>'\n    + '<button class=\"btn sm\" onclick=\"bulk(0)\">全停用</button>'\n    + '<button class=\"btn sm\" onclick=\"checkSel()\" style=\"margin-left:auto\">检测以上</button>'\n    + '</div></div>';\n  var list = ms_.filter(function(m){\n    if(!MFILTER) return true;\n    var q=MFILTER.toLowerCase();\n    return (m.name+' '+(m.alias||'')+' '+m.pname).toLowerCase().indexOf(q)>=0;\n  });\n  if(!list.length){\n    html += '<div class=\"card\"><div class=\"empty\"><b>'+(ms_.length?'没匹配到':'还没有模型')+'</b>'+(ms_.length?'换个关键词试试':'先去「提供商」添加')+'</div></div>';\n  } else {\n    html += '<div class=\"card tight\">';\n    list.forEach(function(m){\n      var cd = m.cooldown && m.cooldown>Date.now();\n      html += '<div class=\"item\">'\n        + '<div class=\"sw'+(m.enabled?' on':'')+'\" onclick=\"toggleM(\\''+esc(m.id)+'\\','+(!m.enabled)+')\"></div>'\n        + '<div class=\"main\"><div class=\"t\">'+h(m.alias||m.name)\n        +   (m.ok===true?' <span class=\"tag ok\">'+ms(m.lat)+'</span>':(m.ok===false?' <span class=\"tag bad\">失败</span>':' <span class=\"tag\">未测</span>'))\n        +   (cd?' <span class=\"tag warn\">冷却</span>':'')\n        + '</div>'\n        + '<div class=\"s mono\">'+h(m.name)+' · '+h(m.pname)+(m.err?' · <span style=\"color:var(--bad)\">'+h(m.err)+'</span>':'')+'</div>'\n        + '<div class=\"s\">'+(m.checkedAt?ago(m.checkedAt):'—')+' · 命中 '+(m.hits||0)+' · 失败 '+(m.fails||0)+'</div></div>'\n        + '<div style=\"display:flex;flex-direction:column;gap:5px\">'\n        +   '<button class=\"btn sm ghost\" onclick=\"editAlias(\\''+esc(m.id)+'\\')\">改名</button>'\n        +   '<button class=\"btn sm danger\" onclick=\"delM(\\''+esc(m.id)+'\\')\">删</button>'\n        + '</div></div>';\n    });\n    html += '</div>';\n  }\n  $('#s-md').innerHTML = html;\n  var q=$('#mq');\n  if(q){\n    q.addEventListener('input', function(){\n      MFILTER=this.value; var pos=this.selectionStart;\n      renderMd();\n      var n=$('#mq'); if(n){ n.focus(); n.setSelectionRange(pos,pos); }\n    });\n  }\n}\nfunction esc(s){ return String(s).replace(/'/g,\"\\\\'\"); }\nfunction toggleM(id, on){\n  api('model.patch', {id:id, enabled:on}).then(function(){ load(); });\n}\nfunction bulk(on){\n  var ids=(S.models||[]).map(function(m){return m.id});\n  if(!ids.length) return;\n  api('model.patch', {ids:ids, enabled:on}).then(function(){ load(); toast(on?'已全启用':'已全停用','ok'); });\n}\nfunction checkSel(){\n  toast('检测中…');\n  api('check', {}).then(function(d){\n    if(!d.ok){ toast(d.err||'检测失败','err'); return; }\n    toast('检测完成：'+d.healthy+' 可用','ok'); load();\n  });\n}\nfunction delM(id){\n  var m=(S.models||[]).filter(function(x){return x.id===id})[0];\n  if(!m) return;\n  if(!confirm('从池子里移除「'+(m.alias||m.name)+'」？\\n（不会删除提供商）')) return;\n  api('model.del', {ids:[id]}).then(function(d){\n    toast(d.ok?'已移除':'失败', d.ok?'ok':'err'); load();\n  });\n}\nfunction editAlias(id){\n  var m=(S.models||[]).filter(function(x){return x.id===id})[0]; if(!m) return;\n  var v = prompt('别名（客户端里选模型时显示的名字，留空用原名）', m.alias||'');\n  if(v===null) return;\n  api('model.patch', {id:id, alias:v.trim()}).then(function(){ load(); });\n}\n\n/* ---------- 路由 ---------- */\nfunction renderRt(){\n  var c = S.cfg||{};\n  var html = '';\n  html += '<div class=\"card\"><div class=\"card-h\">策略</div>'\n    + '<div class=\"fg\"><label class=\"f\">选择策略</label><select id=\"cStrategy\">'\n    + opt('latency','最快可用（推荐）',c.strategy)\n    + opt('priority','优先级（自定义权重高者优先）',c.strategy)\n    + opt('weight','权重随机（按权重分摊）',c.strategy)\n    + opt('rr','轮询（依次循环）',c.strategy)\n    + '</select></div>'\n    + '<div class=\"grid2\">'\n    + '<div class=\"fg\"><label class=\"f\">数据保鲜 (分钟)</label><input type=\"number\" id=\"cStale\" min=\"1\" max=\"240\" value=\"'+(c.staleMin||5)+'\"></div>'\n    + '<div class=\"fg\"><label class=\"f\">探活间隔 (分钟)</label><input type=\"number\" id=\"cCheck\" min=\"1\" max=\"1440\" value=\"'+(c.checkMin||10)+'\"></div>'\n    + '</div>'\n    + '<div class=\"fg\"><label class=\"f\">网关 API Key（客户端填这个）</label>'\n    + '<div class=\"row\"><input type=\"text\" id=\"cTok\" class=\"mono\" value=\"'+h(c.gwToken||'')+'\" placeholder=\"留空 = 不校验\">'\n    + '<button class=\"btn sm\" onclick=\"genTok()\">生成</button></div></div>'\n    + '<div class=\"fg\"><label class=\"f\">上游超时 (秒)</label><input type=\"number\" id=\"cTmo\" min=\"5\" max=\"300\" value=\"'+Math.round((c.timeoutMs||60000)/1000)+'\"></div>'\n    + '<div class=\"row\" style=\"justify-content:space-between;margin:14px 0 4px\">'\n    +   '<div><div style=\"font-size:13.5px\">覆盖请求里的 model</div><div style=\"font-size:11.5px;color:var(--tx3)\">客户端随便填模型名，路由强制用选中的</div></div>'\n    +   '<div class=\"sw'+((c.overrideModel!==false)?' on':'')+'\" onclick=\"this.classList.toggle(\\'on\\')\" id=\"swOv\"></div></div>'\n    + '<div class=\"row\" style=\"justify-content:space-between;margin:14px 0 4px\">'\n    +   '<div><div style=\"font-size:13.5px\">懒检测（缓存过期时现测）</div><div style=\"font-size:11.5px;color:var(--tx3)\">更准，但首个请求会多花 0.3~2 秒</div></div>'\n    +   '<div class=\"sw'+((c.slidingCheck)?' on':'')+'\" onclick=\"this.classList.toggle(\\'on\\')\" id=\"swSl\"></div></div>'\n    + '<button class=\"btn pri\" id=\"btnSaveCfg\" style=\"width:100%;justify-content:center;margin-top:16px\">保存</button>'\n    + '</div>';\n\n  html += '<div class=\"card\" style=\"border-color:rgba(61,220,151,.4);background:linear-gradient(180deg,rgba(61,220,151,.07),var(--card))\"><div class=\"card-h\" style=\"color:var(--ok)\">永不中断模式</div>'\n    + '<div class=\"row\" style=\"justify-content:space-between;margin:2px 0 4px\">'\n    + '   <div><div style=\"font-size:13.5px\">自动重试 + 自动换模型</div><div style=\"font-size:11.5px;color:var(--tx3)\">上游任何错误（429/5xx/超时/断连）全部在网关层吞掉，绝不返回 App；自动换模型重试到成功</div></div>'\n    + '   <div class=\"sw'+((c.autoRetry!==false)?' on':'')+'\" onclick=\"this.classList.toggle(\\'on\\')\" id=\"swRt\"></div></div>'\n    + '<div class=\"fg\"><label class=\"f\">失败最长等待（分钟）</label>'\n    + '<div class=\"row\"><input type=\"number\" id=\"cRMax\" min=\"1\" max=\"60\" value=\"'+(c.retryMaxMin||10)+'\" style=\"width:90px\">'\n    + '<span style=\"font-size:11.5px;color:var(--tx3);margin-top:16px\">超时后返回友好提示文本（仍不是错误码），下一条消息自动续上</span></div></div>'\n    + '<button class=\"btn\" id=\"btnSaveRt\" style=\"width:100%;justify-content:center;margin-top:14px\">保存</button>'\n    + '</div>';\n\n  html += '<div class=\"card\"><div class=\"card-h\">定时任务·需与上面间隔一致</div>'\n    + '<div class=\"gw\" style=\"padding:12px;margin:0\"><div class=\"url\" style=\"font-size:11.5px\" id=\"cronLine\">'+h(cronExpr(c.checkMin||10))+'</div>'\n    + '<div class=\"row\" style=\"margin-top:9px\"><button class=\"btn sm\" onclick=\"copyCron()\">复制这一行</button></div></div>'\n    + '<div style=\"font-size:11.5px;color:var(--tx3);margin-top:9px;line-height:1.6\">这是 QX 里 [task_local] 的那一行。改了探活间隔，记得同步改成上面表达式；不装定时任务也能用，只是可用性数据不会自动刷新。</div>'\n    + '</div>';\n\n  html += '<div class=\"card\"><div class=\"card-h\">工作方式</div>'\n    + '<div style=\"font-size:12.8px;color:var(--tx2);line-height:1.75\">'\n    + '① 面板把你所有已启用的模型汇总成一个虚拟池。<br>'\n    + '② 客户端只认网关地址，请求进来后，路由从池里按策略挑 1 个，<br>'\n    + '&nbsp;&nbsp;&nbsp;换成那家的 Base URL 和 Key 转发出去。<br>'\n    + '③ 「轮询」由 QX 的定时任务每 N 分钟探活一次，把延迟和成败写进本地，<br>'\n    + '&nbsp;&nbsp;&nbsp;所以真正选模型时只读本地缓存，<b style=\"color:var(--ok)\">零网络、微秒级</b>。<br>'\n    + '④ 某家失败会进冷却，冷却期内不再被选中，自动轮到下一家。'\n    + '</div></div>';\n  $('#s-rt').innerHTML = html;\n  $('#btnSaveCfg').addEventListener('click', function(){\n    var b=this; b.classList.add('busy'); b.disabled=true;\n    api('cfg.set', {\n      strategy: $('#cStrategy').value,\n      staleMin: +$('#cStale').value||5,\n      checkMin: +$('#cCheck').value||10,\n      gwToken: $('#cTok').value.trim(),\n      timeoutMs: (+$('#cTmo').value||60)*1000,\n      overrideModel: $('#swOv').classList.contains('on'),\n      slidingCheck: $('#swSl').classList.contains('on')\n    }).then(function(d){\n      b.classList.remove('busy'); b.disabled=false;\n      toast(d.ok?'已保存':'保存失败', d.ok?'ok':'err'); load();\n    });\n  });\n  $('#btnSaveRt').addEventListener('click', function(){\n    var b=this; b.classList.add('busy'); b.disabled=true;\n    api('cfg.set', {\n      autoRetry: $('#swRt').classList.contains('on'),\n      retryMaxMin: +$('#cRMax').value||10,\n      retryBaseMs: (S.cfg||{}).retryBaseMs||1500\n    }).then(function(d){\n      b.classList.remove('busy'); b.disabled=false;\n      toast(d.ok?'已保存（永不中断模式生效）':'保存失败', d.ok?'ok':'err'); load();\n    });\n  });\n}\nfunction cronExpr(min){\n  if(min%60===0) return '0 */'+(min/60)+' * * * modelhub-cron.js';\n  return '*/'+min+' * * * * modelhub-cron.js';\n}\nfunction copyCron(){ copyText(cronExpr((S.cfg&&S.cfg.checkMin)||10)); }\nfunction opt(v,t,cur){ return '<option value=\"'+v+'\"'+(cur===v?' selected':'')+'>'+t+'</option>'; }\nfunction genTok(){\n  var s='sk-mh-'; var c='abcdef0123456789';\n  for(var i=0;i<28;i++) s+=c[Math.floor(Math.random()*16)];\n  $('#cTok').value=s;\n}\n\n/* ---------- 用量：GitHub 风仪表盘（每5小时/每日/每周/每月/总共）---------- */\nfunction heatLevel(t){\n  if(!t) return '';\n  if(t<100) return 'l1';\n  if(t<1000) return 'l2';\n  if(t<5000) return 'l3';\n  return 'l4';\n}\nfunction fmtT(n){\n  n=n||0;\n  if(n>=1e6) return (n/1e6).toFixed(1)+'M';\n  if(n>=1e4) return (n/1e3).toFixed(1)+'k';\n  return String(n);\n}\nfunction callFmtT(t){ var d=new Date(t); function p(n){return n<10?'0'+n:n}\n  return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }\nfunction renderUs(){\n  var u = S.usage || {};\n  var z={t:0,n:0,p:0,c:0};\n  function g(x){ return x||z; }\n  var today=g(u.today), yst=g(u.yesterday), week=g(u.week), weekISO=g(u.weekISO),\n      month=g(u.month), monthCal=g(u.monthCal)||month, total=g(u.total), w5h=g(u.w5h);\n  var html = '';\n  // ① 总览卡片（4 张）\n  html += '<div class=\"u4\" style=\"margin-bottom:12px\">'\n    + '<div class=\"ucard\"><b>'+fmtT(today.t)+'</b><span>今日</span><i>'+today.n+' 次调用</i></div>'\n    + '<div class=\"ucard\"><b>'+fmtT(weekISO.t)+'</b><span>本周（周一起）</span><i>'+weekISO.n+' 次调用</i></div>'\n    + '<div class=\"ucard\"><b>'+fmtT(monthCal.t)+'</b><span>本月</span><i>'+monthCal.n+' 次调用</i></div>'\n    + '<div class=\"ucard hl\"><b>'+fmtT(total.t)+'</b><span>总共（永久累计）</span><i>'+(total.n||0)+' 次调用 · 活跃 '+(u.activeDays||0)+' 天</i></div>'\n    + '</div>';\n  // ② 每 5 小时\n  var by5h = u.by5h || [];\n  var max5 = 0; by5h.forEach(function(x){ if(x.t>max5) max5=x.t; });\n  var b5 = '';\n  by5h.forEach(function(x){\n    var hp = max5 ? Math.max(4, Math.round(x.t/max5*100)) : 4;\n    b5 += '<div title=\"'+x.t+' tokens · '+x.n+' 次\" class=\"'+(x.t?'':'z')+'\" style=\"height:'+hp+'%\"></div>';\n  });\n  html += '<div class=\"card\"><div class=\"card-h\">每 5 小时</div>'\n    + '<div class=\"stats\" style=\"margin-bottom:8px\">'\n    +   '<div class=\"stat\"><b>'+fmtT(w5h.t)+'</b><span>当前 5 小时窗口</span></div>'\n    +   '<div class=\"stat\"><b>'+w5h.n+'</b><span>当前窗口调用</span></div>'\n    +   '<div class=\"stat\"><b>'+fmtT(by5h.reduce(function(a,x){return a+x.t},0))+'</b><span>近 5 天合计</span></div>'\n    + '</div>'\n    + '<div class=\"hbars\">'+b5+'</div>'\n    + '<div class=\"hnote\"><span>← 5 天前</span><span>现在 · 24 个窗口</span></div>'\n    + '</div>';\n  // ③ 热力图（近 105 天，GitHub 风）\n  var grid = u.grid || [];\n  var cells='';\n  grid.forEach(function(x){ cells += '<div class=\"c '+heatLevel(x.t)+'\" title=\"'+x.d+' · '+(x.t?fmtT(x.t)+' tokens / '+x.n+' 次':'无用量')+'\"></div>'; });\n  html += '<div class=\"card\"><div class=\"card-h\">每日贡献（近 105 天 · 永久保留）</div>'\n    + '<div class=\"heat\">'+cells+'</div>'\n    + '<div class=\"hnote\"><span>15 周</span><span>少 <i style=\"background:var(--line2)\"></i><i class=\"l1\"></i><i class=\"l2\"></i><i class=\"l3\"></i><i class=\"l4\"></i> 多</span></div>'\n    + '</div>';\n  // ④ 模型排行\n  if(u.tops && u.tops.length){\n    var mt=0; u.tops.forEach(function(t){ if(t.t>mt) mt=t.t; });\n    html += '<div class=\"card\"><div class=\"card-h\">模型用量 Top</div>';\n    u.tops.forEach(function(t){\n      var hp = mt ? Math.max(3, Math.round(t.t/mt*100)) : 3;\n      html += '<div style=\"margin:7px 0\">'\n        + '<div class=\"row\" style=\"justify-content:space-between;font-size:12.5px;padding:0\">'\n        + '<span class=\"mono\">'+h(t.name)+'</span><span style=\"color:var(--tx3);font-size:11.5px\">'+fmtT(t.t)+' tok · '+t.n+' 次</span></div>'\n        + '<div class=\"bar\" style=\"margin-top:5px\"><i style=\"width:'+hp+'%\"></i></div></div>';\n    });\n    html += '</div>';\n  }\n  // ⑤ 调用流水（最近 15 条；环形保留 500 条，聚合永久）\n  var rc = u.recentCalls || [];\n  if(rc.length){\n    html += '<div class=\"card clog\"><div class=\"card-h\">调用记录（最近 '+rc.length+' 条 · 流水环形 500）</div>';\n    rc.slice(-15).reverse().forEach(function(x){\n      var ms = x.ms ? Math.round(x.ms)+'ms' : '';\n      var rt = x.r ? '<span class=\"rt\">· 自动重试 '+x.r+' 次</span>' : '';\n      html += '<div class=\"row\" style=\"justify-content:space-between;font-size:12px\">'\n        + '<span class=\"mono\" style=\"color:var(--tx3)\">'+callFmtT(x.t)+'</span>'\n        + '<span style=\"flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap\">'+h(x.m||'—')+'</span>'\n        + '<span class=\"mono\" style=\"font-size:11px\">'+(x.ok?'<span class=\"ok\">✓</span> ':'<span class=\"no\">✗</span> ')\n        + x.tok+' tok'+(x.r?' '+rt:'')+' '+(ms?'· '+ms:'')+'</span></div>';\n    });\n    html += '</div>';\n  }\n  // ⑥ 操作\n  html += '<div class=\"row\" style=\"margin-top:4px\">'\n    + '<button class=\"btn\" onclick=\"copyUsage()\" style=\"flex:1;justify-content:center\">复制全量用量报告</button>'\n    + '<button class=\"btn sm danger\" onclick=\"resetUsage()\">清零</button>'\n    + '</div>';\n  $('#s-us').innerHTML = html;\n}\nfunction usageCopyText(){\n  var u = S.usage || {}, z={t:0,n:0};\n  function g(x){ return x||z; }\n  var today=g(u.today), weekISO=g(u.weekISO), week=g(u.week), monthCal=g(u.monthCal)||g(u.month),\n      total=g(u.total), w5h=g(u.w5h);\n  var L = ['【ModelHub 用量报告】',\n    '每5小时(当前窗口): '+fmtT(w5h.t)+' tokens / '+w5h.n+' 次',\n    '每日(今日): '+fmtT(today.t)+' tokens / '+today.n+' 次',\n    '每周(本周起周一): '+fmtT(weekISO.t)+' tokens / '+weekISO.n+' 次',\n    '每月(本月): '+fmtT(monthCal.t)+' tokens / '+monthCal.n+' 次',\n    '近7天: '+fmtT(week.t)+' tokens / '+week.n+' 次',\n    '总共: '+fmtT(total.t)+' tokens / '+(total.n||0)+' 次 · 活跃 '+(u.activeDays||0)+' 天',\n    '每天明细(近14天):'];\n  (u.byDay||[]).forEach(function(x){ L.push('  '+x.d+': '+(x.t? fmtT(x.t)+' tokens / '+x.n+' 次':'无用量')); });\n  if(u.tops && u.tops.length){\n    L.push('模型 Top:');\n    u.tops.slice(0,6).forEach(function(x){ L.push('  '+x.name+': '+fmtT(x.t)+' tokens / '+x.n+' 次'); });\n  }\n  return L.join('\\n');\n}\nfunction copyUsage(){ copyText(usageCopyText()); }\n\n/* ---------- 日志 ---------- */\nfunction renderLg(){\n  var lg = (S.logs||[]).slice().reverse();\n  var html='<div class=\"card tight\"><div class=\"card-h\" style=\"padding:13px 14px 8px;margin:0\">最近 '+lg.length+' 条</div>';\n  if(!lg.length) html+='<div class=\"empty\">暂无日志</div>';\n  else { html+='<pre class=\"log\">'; lg.forEach(function(x){ html+=h(fmtTime(x.t))+'  '+h(x.m)+'\\n' }); html+='</pre>' }\n  html += '</div><div class=\"row\"><button class=\"btn sm danger\" onclick=\"clearLog()\">清空日志</button></div>';\n  $('#s-lg').innerHTML = html;\n}\nfunction fmtTime(t){ var d=new Date(t); function p(n){return n<10?'0'+n:n} return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()); }\nfunction clearLog(){ api('log.clear',{}).then(function(){ load(); }); }\n\n/* ---------- 交互绑定 ---------- */\ndocument.querySelector('.tabs').addEventListener('click', function(e){\n  var b=e.target.closest('button[data-t]'); if(!b) return;\n  Array.prototype.forEach.call(this.children, function(x){x.classList.remove('on')});\n  b.classList.add('on'); TAB=b.dataset.t;\n  window.scrollTo(0,0); render();\n});\n$('#btnCheck').addEventListener('click', function(){\n  var b=this; b.classList.add('busy'); b.disabled=true;\n  api('check', {}).then(function(d){\n    b.classList.remove('busy'); b.disabled=false;\n    toast(d.ok? ('完成：'+d.healthy+'/'+d.total+' 可用') : (d.err||'失败'), d.ok?'ok':'err');\n    load();\n  });\n});\n$('#btnAdd').addEventListener('click', function(){\n  if(TAB!=='pv'){ document.querySelector('[data-t=pv]').click(); }\n  setTimeout(function(){ var n=$('#fName'); if(n){n.focus(); n.scrollIntoView({block:'center',behavior:'smooth'})} }, 60);\n});\n\n/* ============ Mock（浏览器预览用） ============ */\nfunction mockState(){\n  var now=Date.now();\n  return {ok:true, gwBase:'http://127.0.0.1:9999', cfg:{strategy:'latency',staleMin:5,checkMin:10,gwToken:'sk-mh-8f3a91c4e77b2d06',timeoutMs:60000,overrideModel:true,slidingCheck:false},\n    providers:[\n      {id:'p1',name:'DeepSeek',type:'openai',base:'https://api.deepseek.com',keyMask:'sk-••••7f2a',ok:true,models:2,lastErr:''},\n      {id:'p2',name:'硅基流动',type:'openai',base:'https://api.siliconflow.cn',keyMask:'sk-••••91cd',ok:true,models:3,lastErr:''},\n      {id:'p3',name:'Groq',type:'openai',base:'https://api.groq.com/openai',keyMask:'gsk-••••k2m9',ok:false,models:1,lastErr:'401 Unauthorized'}\n    ],\n    models:[\n      {id:'p1::deepseek-chat',pid:'p1',pname:'DeepSeek',name:'deepseek-chat',alias:'',enabled:true,ok:true,lat:412,checkedAt:now-120000,hits:184,fails:2,err:''},\n      {id:'p1::deepseek-reasoner',pid:'p1',pname:'DeepSeek',name:'deepseek-reasoner',alias:'慢思考',enabled:true,ok:true,lat:1580,checkedAt:now-120000,hits:23,fails:0,err:''},\n      {id:'p2::Qwen/Qwen3-235B',pid:'p2',pname:'硅基流动',name:'Qwen/Qwen3-235B',alias:'qwen',enabled:true,ok:true,lat:366,checkedAt:now-180000,hits:96,fails:1,err:''},\n      {id:'p2::deepseek-ai/DeepSeek-V3',pid:'p2',pname:'硅基流动',name:'deepseek-ai/DeepSeek-V3',alias:'',enabled:true,ok:true,lat:890,checkedAt:now-180000,hits:41,fails:0,err:''},\n      {id:'p2::moonshotai/Kimi-K2',pid:'p2',pname:'硅基流动',name:'moonshotai/Kimi-K2',alias:'',enabled:false,ok:null,lat:0,checkedAt:0,hits:0,fails:0,err:''},\n      {id:'p3::llama-3.3-70b',pid:'p3',pname:'Groq',name:'llama-3.3-70b-versatile',alias:'',enabled:true,ok:false,lat:0,checkedAt:now-300000,hits:5,fails:9,err:'401 Unauthorized',cooldown:now+600000}\n    ],\n    stats:{total:6,enabled:5,healthy:4,providers:3,fastest:'qwen',fastestMs:366},\n    usage:{today:{p:3120,c:4180,t:7300,n:7},yesterday:{t:11000,n:20},week:{p:41200,c:53100,t:94300,n:96},weekISO:{t:60000,n:58},\n      month:{p:186000,c:241000,t:427000,n:412},monthCal:{p:186000,c:241000,t:427000,n:412},\n      total:{p:520000,c:680000,t:1200000,n:1180},w5h:{t:1700,n:12},by5h:mockBy5h,grid:mockGrid,\n      activeDays:41,totalCalls:1180,recentCalls:mockCalls,\n      byDay:[{d:'11-09',t:21000,n:22},{d:'11-10',t:34000,n:31},{d:'11-11',t:18000,n:19},{d:'11-12',t:52000,n:48},\n             {d:'11-13',t:61000,n:55},{d:'11-14',t:28000,n:26},{d:'11-15',t:12000,n:11},{d:'11-16',t:44000,n:40},\n             {d:'11-17',t:73000,n:66},{d:'11-18',t:39000,n:35},{d:'11-19',t:25000,n:23},{d:'11-20',t:58000,n:52},\n             {d:'11-21',t:67000,n:60},{d:'11-22',t:7300,n:7}],\n      tops:[{id:'p2::Qwen/Qwen3-235B',name:'Qwen/Qwen3-235B',t:420000,n:380},\n            {id:'p1::deepseek-chat',name:'deepseek-chat',t:310000,n:290},\n            {id:'p1::deepseek-reasoner',name:'deepseek-reasoner',t:180000,n:150}]},\n    logs:[{t:now-60000,m:'[check] 6 个模型检测完成，4 可用'},{t:now-120000,m:'[route] 选中 p2::Qwen/Qwen3-235B 412ms'},{t:now-300000,m:'[check] p3::llama-3.3-70b 失败：401 Unauthorized'},{t:now-3600000,m:'[init] 面板启动'}]\n  };\n}\nvar mockBy5h=(function(){var a=[];for(var i=0;i<24;i++){a.push({b:i,t:Math.round(Math.random()*2200),n:Math.round(Math.random()*20)});}return a;})();\nvar mockGrid=(function(){var a=[],d=new Date();for(var g=104;g>=0;g--){var dd=new Date(d.getTime()-g*86400000);var key=(dd.getMonth()+1)+'-'+dd.getDate();var r=Math.random();a.push({d:key,t:Math.round(r*r*4000),n:Math.round(r*30)});}return a;})();\nvar mockCalls=(function(){var a=[],now=Date.now();for(var i=0;i<15;i++){a.push({t:now-i*4300000,m:['agnes-3.0-flash','gpt-4o-mini','agnes-2.5-pro'][i%3],tok:Math.round(Math.random()*3000),ms:Math.round(Math.random()*4000),r:i%4===0?2:0,ok:i===7?0:1});}return a;})();\nfunction mockApi(path, body){\n  return new Promise(function(res){\n    setTimeout(function(){\n      var st = mockState();\n      if(path==='state') return res(st);\n      if(path==='model.patch'){ return res({ok:true}); }\n      if(path==='check'){ return res({ok:true,healthy:4,total:6}); }\n      if(path==='provider.add'){ return res({ok:true,pid:'p9',discovered:['deepseek-chat','deepseek-reasoner','deepseek-coder'],models:[]}); }\n      if(path==='provider.sync'){ return res({ok:true,discovered:['deepseek-chat','deepseek-reasoner','deepseek-coder','deepseek-v3'],models:['deepseek-chat']}); }\n      if(path==='model.add'){ return res({ok:true}); }\n      if(path==='cfg.set'){ return res({ok:true}); }\n      res({ok:true});\n    }, 220);\n  });\n}\n\n/* ============ 启动 ============ */\nload();\nsetInterval(function(){\n  var a = document.activeElement;\n  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;  // 正在填表，不要刷\n  if ($('#picker') && $('#picker').classList.contains('on')) return;\n  load();\n}, 20000);\n</script>\n</body>\n</html>\n";
+var MH_HTML_ = "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1\">\n<meta name=\"theme-color\" content=\"#0a0b0e\">\n<meta name=\"apple-mobile-web-app-capable\" content=\"yes\">\n<title>ModelHub · 本地模型路由</title>\n<style>\n:root{\n  --bg:#0a0b0e; --bg2:#111318; --card:#15181f; --card2:#1b1f28;\n  --line:#232833; --line2:#2e3542;\n  --tx:#e8ecf3; --tx2:#9aa4b5; --tx3:#5f6a7d;\n  --ac:#5b8cff; --ac2:#7aa2ff; --ok:#3ddc97; --bad:#ff5c5c; --warn:#ffb648;\n  --r:14px;\n}\n*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}\nhtml,body{margin:0;padding:0;background:var(--bg);color:var(--tx);\n  font:15px/1.5 -apple-system,BlinkMacSystemFont,\"SF Pro Text\",\"PingFang SC\",\"Helvetica Neue\",sans-serif;\n  -webkit-font-smoothing:antialiased;overscroll-behavior-y:none}\nbody{padding-bottom:calc(72px + env(safe-area-inset-bottom))}\na{color:var(--ac);text-decoration:none}\n/* ---------- top ---------- */\n.top{position:sticky;top:0;z-index:50;background:rgba(10,11,14,.82);\n  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);\n  border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}\n.top-row{display:flex;align-items:center;gap:10px}\n.logo{font-weight:700;font-size:17px;letter-spacing:-.3px;display:flex;align-items:center;gap:8px}\n.logo i{width:9px;height:9px;border-radius:50%;background:var(--tx3);display:inline-block;\n  box-shadow:0 0 0 0 rgba(61,220,151,.5);transition:.3s}\n.logo i.on{background:var(--ok);box-shadow:0 0 0 4px rgba(61,220,151,.14)}\n.logo i.dead{background:var(--bad);box-shadow:0 0 0 4px rgba(255,92,92,.14)}\n.spacer{flex:1}\n.hint{font-size:11.5px;color:var(--tx3);margin-top:3px}\n/* ---------- buttons ---------- */\n.btn{appearance:none;border:1px solid var(--line2);background:var(--card2);color:var(--tx);\n  padding:8px 13px;border-radius:10px;font-size:13.5px;font-weight:500;cursor:pointer;\n  transition:.16s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}\n.btn:active{transform:scale(.97)}\n.btn:hover{border-color:#3b4454}\n.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}\n.btn.pri:hover{background:var(--ac2);border-color:var(--ac2)}\n.btn.danger{color:var(--bad);border-color:rgba(255,92,92,.32)}\n.btn.danger:hover{background:rgba(255,92,92,.1)}\n.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:8px}\n.btn.ghost{background:transparent}\n.btn:disabled{opacity:.42;cursor:not-allowed}\n.btn.busy{position:relative;color:transparent!important}\n.btn.busy::after{content:\"\";position:absolute;inset:0;margin:auto;width:14px;height:14px;\n  border:2px solid rgba(255,255,255,.32);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}\n@keyframes sp{to{transform:rotate(360deg)}}\n/* ---------- layout ---------- */\nmain{padding:16px;max-width:860px;margin:0 auto}\nsection{display:none;animation:fade .22s ease}\nsection.active{display:block}\n@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}\n.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}\n.card.tight{padding:0;overflow:hidden}\n.card-h{font-size:12.5px;font-weight:600;letter-spacing:0;\n  color:var(--tx3);margin:0 0 10px}\n.row{display:flex;align-items:center;gap:10px}\n.wrap{flex-wrap:wrap}\n/* ---------- overview ---------- */\n.gw{background:linear-gradient(135deg,#17203a,#111827 60%,#15181f);\n  border:1px solid #26304a;border-radius:var(--r);padding:15px;margin-bottom:12px;position:relative;overflow:hidden}\n.gw::after{content:\"\";position:absolute;right:-40px;top:-40px;width:130px;height:130px;border-radius:50%;\n  background:radial-gradient(circle,rgba(91,140,255,.26),transparent 70%)}\n.gw .lbl{font-size:12px;color:#8ea0c8;letter-spacing:0;font-weight:600}\n.gw .url{font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;margin-top:7px;\n  word-break:break-all;color:#dbe6ff;background:rgba(0,0,0,.28);padding:9px 11px;border-radius:9px;\n  border:1px solid rgba(255,255,255,.06)}\n.gw .tok{font-size:11.5px;color:#8ea0c8;margin-top:8px}\n.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}\n.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 10px;text-align:center}\n.stat b{display:block;font-size:22px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}\n.stat span{font-size:11px;color:var(--tx3);display:block;margin-top:2px}\n/* ---------- list ---------- */\n.item{display:flex;align-items:center;gap:11px;padding:12px 14px;border-bottom:1px solid var(--line)}\n.item:last-child{border-bottom:0}\n.item .main{flex:1;min-width:0}\n.item .t{font-size:14.5px;font-weight:560;display:flex;align-items:center;gap:7px;flex-wrap:wrap}\n.item .s{font-size:12px;color:var(--tx3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}\n.tag{font-size:10.5px;padding:2px 7px;border-radius:20px;font-weight:600;letter-spacing:.02em;\n  background:var(--card2);color:var(--tx2);border:1px solid var(--line2)}\n.tag.ok{color:var(--ok);border-color:rgba(61,220,151,.3);background:rgba(61,220,151,.08)}\n.tag.bad{color:var(--bad);border-color:rgba(255,92,92,.3);background:rgba(255,92,92,.08)}\n.tag.warn{color:var(--warn);border-color:rgba(255,182,72,.3);background:rgba(255,182,72,.08)}\n.tag.ac{color:var(--ac2);border-color:rgba(91,140,255,.3);background:rgba(91,140,255,.08)}\n.dot{width:7px;height:7px;border-radius:50%;background:var(--tx3);flex:none}\n.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}\n/* switch */\n.sw{width:44px;height:26px;border-radius:20px;background:#2a3040;position:relative;flex:none;\n  align-self:flex-start;margin-top:2px;\n  cursor:pointer;transition:.2s;border:1px solid transparent}\n.sw::after{content:\"\";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;\n  background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.4)}\n.sw.on{background:var(--ok)}\n.sw.on::after{transform:translateX(18px)}\n/* form */\nlabel.f{display:block;font-size:12px;color:var(--tx2);margin:0 0 6px;font-weight:500}\ninput[type=text],input[type=password],input[type=number],select,textarea{\n  width:100%;background:var(--bg2);border:1px solid var(--line2);color:var(--tx);\n  padding:10px 12px;border-radius:10px;font-size:14px;font-family:inherit;outline:none;transition:.16s;\n  -webkit-appearance:none;appearance:none}\ninput:focus,select:focus,textarea:focus{border-color:var(--ac);background:#0e1118}\nselect{background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239aa4b5' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E\");\n  background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}\n.fg{margin-bottom:11px}\n.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}\n/* GitHub 风用量仪表盘 */\n.u4{display:grid;grid-template-columns:1fr 1fr;gap:10px}\n.ucard{background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:12px}\n.ucard b{font-size:21px;font-weight:700;letter-spacing:-.4px;display:block;line-height:1.15}\n.ucard span{font-size:11px;color:var(--tx3);display:block;margin-top:3px}\n.ucard i{font-style:normal;font-size:11.5px;color:var(--tx2);display:block;margin-top:5px}\n.ucard.hl{background:linear-gradient(135deg,rgba(91,140,255,.16),rgba(61,220,151,.08));border-color:rgba(91,140,255,.35)}\n.ucard.hl b{background:linear-gradient(90deg,#8fb4ff,#3ddc97);-webkit-background-clip:text;-webkit-text-fill-color:transparent}\n.hbars{display:flex;align-items:flex-end;gap:3px;height:64px;padding:6px 2px}\n.hbars div{flex:1;border-radius:2.5px 2.5px 0 0;min-height:2px;background:linear-gradient(180deg,#5b8cff,#3d5fbd);opacity:.92;transition:height .25s}\n.hbars div.z{background:var(--line2);opacity:.5}\n.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,10px);gap:3px;margin:6px 0 2px}\n.heat .c{width:10px;height:10px;border-radius:2.5px;background:var(--line2)}\n.heat .c.l1{background:#0e4429}.heat .c.l2{background:#006d32}.heat .c.l3{background:#26a641}.heat .c.l4{background:#39d353}\n.hnote{display:flex;justify-content:space-between;font-size:10.5px;color:var(--tx3);margin-top:7px}\n.hnote i{display:inline-block;width:10px;height:10px;border-radius:2.5px;vertical-align:-1px;margin-left:3px}\n.clog .row{padding:7px 0;border-bottom:1px solid var(--line)}\n.clog .row:last-child{border-bottom:0}\n.clog .ok{color:var(--ok)}.clog .no{color:var(--bad)}\n.clog .rt{color:var(--warn)}\n.presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}\n.chip{font-size:12px;padding:5px 10px;border-radius:20px;background:var(--card2);\n  border:1px solid var(--line2);cursor:pointer;color:var(--tx2);transition:.15s;white-space:nowrap}\n.chip:hover{border-color:var(--ac);color:var(--tx)}\n.chip.on{background:rgba(91,140,255,.14);border-color:var(--ac);color:var(--ac2)}\n/* model picker */\n.picker{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.62);backdrop-filter:blur(6px);\n  -webkit-backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center}\n.picker.on{display:flex}\n.sheet{background:var(--bg2);width:100%;max-width:640px;max-height:86vh;border-radius:18px 18px 0 0;\n  display:flex;flex-direction:column;border:1px solid var(--line2);border-bottom:0;\n  animation:up .26s cubic-bezier(.22,1,.36,1);padding-bottom:env(safe-area-inset-bottom)}\n@keyframes up{from{transform:translateY(100%)}to{transform:none}}\n.sheet-h{padding:16px 16px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}\n.sheet-b{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 0;flex:1;min-height:0}\n.sheet-f{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:9px;flex:none}\n.pk{display:flex;align-items:center;gap:10px;padding:11px 16px;cursor:pointer}\n.pk:hover{background:var(--card)}\n.pk .cb{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line2);flex:none;\n  display:flex;align-items:center;justify-content:center;transition:.15s}\n.pk.on .cb{background:var(--ac);border-color:var(--ac)}\n.pk.on .cb::after{content:\"\";width:5px;height:9px;border:2px solid #fff;border-top:0;border-left:0;\n  transform:rotate(45deg) translateY(-1px)}\n/* toast */\n.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,14px);\n  background:#232a36;color:#fff;padding:10px 17px;border-radius:11px;font-size:13.5px;z-index:400;\n  opacity:0;pointer-events:none;transition:.25s;max-width:88vw;text-align:center;\n  border:1px solid var(--line2);box-shadow:0 8px 30px rgba(0,0,0,.5)}\n.toast.on{opacity:1;transform:translate(-50%,0)}\n.toast.err{background:#3a1d1d;border-color:#5c2626}\n.toast.ok{background:#14342a;border-color:#1d5c46}\n/* tabbar */\n.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;\n  background:rgba(12,14,18,.9);backdrop-filter:blur(22px) saturate(180%);\n  -webkit-backdrop-filter:blur(22px) saturate(180%);border-top:1px solid var(--line);\n  padding-bottom:env(safe-area-inset-bottom)}\n.tabs button{flex:1;appearance:none;background:none;border:0;color:var(--tx3);font-size:10.5px;\n  padding:9px 0 7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;\n  font-family:inherit;transition:.15s}\n.tabs button .ic{font-size:18px;line-height:1;filter:grayscale(1) opacity(.55);transition:.15s}\n.tabs button.on{color:var(--ac2)}\n.tabs button.on .ic{filter:none}\n.empty{text-align:center;padding:38px 20px;color:var(--tx3);font-size:13.5px;line-height:1.7}\n.empty b{display:block;font-size:15px;color:var(--tx2);margin-bottom:5px;font-weight:600}\npre.log{font:11.5px/1.55 ui-monospace,Menlo,monospace;color:var(--tx2);margin:0;\n  padding:12px 14px;max-height:64vh;overflow:auto;white-space:pre-wrap;word-break:break-all}\n.bars{display:flex;gap:3px;align-items:flex-end;height:46px;margin:10px 0 8px}\n.bars>div{flex:1;background:linear-gradient(180deg,#5b8cff,#33509e);border-radius:2px;\n  min-height:2px;transition:.25s;opacity:.9}\n.bars>div:hover{opacity:1;background:linear-gradient(180deg,#7aa2ff,#3d63c4)}\n.bar{height:3px;border-radius:3px;background:var(--line2);overflow:hidden;margin-top:7px}\n.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ok));transition:.3s}\n.warnbox{background:rgba(255,182,72,.07);border:1px solid rgba(255,182,72,.22);border-radius:11px;\n  padding:11px 13px;font-size:12.5px;color:#e8c98c;line-height:1.65;margin-bottom:12px}\n.warnbox b{color:var(--warn)}\n/* ---------- 请求列表（精致版） ---------- */\n.rq-head{display:flex;align-items:flex-end;justify-content:space-between;margin:4px 2px 16px}\n.rq-title{font-size:27px;font-weight:800;letter-spacing:-.8px;line-height:1.1}\n.rq-sub{font-size:11.5px;color:var(--tx3);margin-top:4px}\n.rq-pill{border:1px solid var(--line);background:var(--card2);color:var(--tx2);font-size:13px;font-weight:600;\n  padding:8px 15px;border-radius:20px;cursor:pointer;transition:.15s;white-space:nowrap}\n.rq-pill:active{transform:scale(.95)}\n.rq-pill.busy{opacity:.6}\n.rq-item{display:flex;align-items:center;gap:13px;padding:12px 2px;border-bottom:1px solid rgba(255,255,255,.055)}\n.rq-item:last-of-type{border-bottom:0}\n.rq-ic{width:47px;height:47px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;\n  font-size:22px;color:#fff;position:relative;overflow:hidden}\n.rq-ic span{position:relative;z-index:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}\n.rq-ic::after{content:\"\";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%)}\n.rq-main{flex:1;min-width:0}\n.rq-t{font-size:15px;font-weight:650;letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.rq-m{font-size:11.5px;color:var(--tx3);margin-top:4px;display:flex;align-items:center;gap:7px;\n  font-variant-numeric:tabular-nums;white-space:nowrap}\n.rq-m .ic{font-size:10.5px;opacity:.75}\n.rq-st{font-weight:700;font-size:11.5px}\n.rq-st.ok{color:var(--ok)}.rq-st.bad{color:var(--bad)}.rq-st.retry{color:var(--warn)}\n.rq-stars{letter-spacing:1.5px;color:#4a5464;font-size:10px}\n.rq-u{font:11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#4f5765;margin-top:3px;\n  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.rq-time{font-size:11px;color:var(--tx3);flex:none;text-align:right}\n.rq-bar{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:58;\n  display:flex;align-items:center;gap:10px}\n.rq-find{flex:1;display:flex;align-items:center;gap:9px;background:rgba(24,27,34,.9);\n  backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);\n  border:1px solid var(--line2);border-radius:24px;padding:11px 16px;box-shadow:0 6px 24px rgba(0,0,0,.28)}\n.rq-find input{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--tx);font-size:14px;\n  font-family:inherit;padding:0}\n.rq-find input::placeholder{color:var(--tx3)}\n.rq-go{width:44px;height:44px;border-radius:22px;flex:none;display:flex;align-items:center;justify-content:center;\n  font-size:18px;background:rgba(24,27,34,.9);border:1px solid var(--line2);color:var(--tx2);\n  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 6px 24px rgba(0,0,0,.28);\n  cursor:pointer;transition:.15s}\n.rq-go:active{transform:scale(.92)}\n.rq-filters{display:flex;gap:7px;margin:0 0 4px;padding:1px 2px 8px;overflow-x:auto;-webkit-overflow-scrolling:touch}\n.rq-filters span{font-size:12px;padding:5px 12px;border-radius:16px;background:var(--card2);\n  border:1px solid var(--line2);color:var(--tx3);cursor:pointer;white-space:nowrap;transition:.15s}\n.rq-filters span.on{background:rgba(91,140,255,.14);border-color:var(--ac);color:var(--ac2)}\n</style>\n</head>\n<body>\n<div class=\"top\">\n  <div class=\"top-row\">\n    <div class=\"logo\"><i id=\"dot\"></i>ModelHub</div>\n    <div class=\"spacer\"></div>\n    <button class=\"btn sm\" id=\"btnCheck\">检测</button>\n    <button class=\"btn sm pri\" id=\"btnAdd\">+ 提供商</button>\n  </div>\n  <div class=\"hint\" id=\"sub\">本地模型路由 · 加载中…</div>\n</div>\n<main>\n  <section id=\"s-ov\" class=\"active\"></section>\n  <section id=\"s-pv\"></section>\n  <section id=\"s-md\"></section>\n  <section id=\"s-rq\"></section>\n  <section id=\"s-rt\"></section>\n  <section id=\"s-us\"></section>\n  <section id=\"s-lg\"></section>\n</main>\n<div class=\"tabs\">\n  <button data-t=\"ov\" class=\"on\"><span class=\"ic\">◈</span>概览</button>\n  <button data-t=\"pv\"><span class=\"ic\">☁</span>提供商</button>\n  <button data-t=\"md\"><span class=\"ic\">▤</span>模型</button>\n  <button data-t=\"rq\"><span class=\"ic\">◷</span>请求</button>\n  <button data-t=\"rt\"><span class=\"ic\">⇄</span>路由</button>\n  <button data-t=\"us\"><span class=\"ic\">▥</span>用量</button>\n  <button data-t=\"lg\"><span class=\"ic\">≡</span>日志</button>\n</div>\n<div class=\"picker\" id=\"picker\">\n  <div class=\"sheet\">\n    <div class=\"sheet-h\">\n      <div style=\"flex:1\">\n        <div style=\"font-weight:600;font-size:15px\" id=\"pkTitle\">发现模型</div>\n        <div style=\"font-size:12px;color:var(--tx3);margin-top:2px\" id=\"pkSub\"></div>\n      </div>\n      <button class=\"btn sm ghost\" id=\"pkAll\">全选</button>\n    </div>\n    <div class=\"sheet-b\" id=\"pkBody\"></div>\n    <div class=\"sheet-f\">\n      <button class=\"btn\" id=\"pkCancel\" style=\"flex:1\">取消</button>\n      <button class=\"btn pri\" id=\"pkOk\" style=\"flex:2\">添加所选</button>\n    </div>\n  </div>\n</div>\n<div class=\"toast\" id=\"toast\"></div>\n<script>\n/* ============ 基础 ============ */\nvar S = null, TAB = 'ov', PICK = [], PKPID = '';\nvar P = location.pathname; if(!/\\/$/.test(P)) P = P.replace(/[^/]*$/,'');\nvar API = (P.replace(/\\/$/,'')) + '/api/';\nvar MOCK = (location.protocol==='file:') || /[?&]mock=1/.test(location.search);\n\nfunction $(s){return document.querySelector(s)}\nfunction h(s){ // 转义\n  if(s===null||s===undefined) return '';\n  return String(s).replace(/[&<>\"']/g, function(c){\n    return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#39;'}[c];\n  });\n}\nfunction fmtNum(n){\n  n = n||0;\n  if(n>=1e9) return (n/1e9).toFixed(1)+'B';\n  if(n>=1e6) return (n/1e6).toFixed(1)+'M';\n  if(n>=1e3) return (n/1e3).toFixed(n>=1e4?0:1)+'k';\n  return String(n);\n}\nfunction ms(v){ if(!v||v<0) return '—'; return v<1000? v+'ms' : (v/1000).toFixed(v<10000?2:1)+'s'; }\nfunction ago(t){\n  if(!t) return '从未';\n  var d=Date.now()-t; if(d<0) d=0;\n  if(d<60000) return Math.max(1,Math.round(d/1000))+'s 前';\n  if(d<3600000) return Math.round(d/60000)+'m 前';\n  if(d<86400000) return Math.round(d/3600000)+'h 前';\n  return Math.round(d/86400000)+'d 前';\n}\nfunction toast(msg, kind){\n  var t=$('#toast'); t.textContent=msg; t.className='toast on'+(kind?' '+kind:'');\n  clearTimeout(t._t); t._t=setTimeout(function(){t.className='toast'}, 2600);\n}\n\n/* ============ API ============ */\nfunction api(path, body){\n  if(MOCK) return mockApi(path, body);\n  var q = '';\n  if(body){\n    var parts = [];\n    for(var k in body){\n      var v = body[k];\n      if(v === undefined || v === null) continue;\n      if(Object.prototype.toString.call(v) === '[object Array]') v = v.join('|');\n      parts.push(encodeURIComponent(k)+'='+encodeURIComponent(v));\n    }\n    if(parts.length) q = '?' + parts.join('&');\n  }\n  return fetch(API+path+q, {method:'GET', cache:'no-store'}).then(function(r){ return r.json(); })\n    .catch(function(e){ return {ok:false, err:'网络错误: '+e.message}; });\n}\n\n/* ============ 渲染 ============ */\nfunction load(){\n  api('state').then(function(d){\n    if(!d || !d.ok){ $('#sub').textContent = '读取失败：'+((d&&d.err)||'未知'); return; }\n    S = d; render();\n  });\n}\n\nfunction render(){\n  if(!S) return;\n  var st=S.stats||{};\n  $('#dot').className = st.healthy>0 ? 'on' : (st.enabled>0?'dead':'');\n  $('#sub').textContent = '可用 '+st.healthy+' / 已启用 '+st.enabled+' / 共 '+st.total+\n    ' · 最快 '+(st.fastest? st.fastest+' ('+ms(st.fastestMs)+')' : '—');\n  ({ov:renderOv, pv:renderPv, md:renderMd, rq:renderRq, rt:renderRt, us:renderUs, lg:renderLg})[TAB]();\n  $('#s-ov').className = TAB==='ov'?'active':'';\n  $('#s-pv').className = TAB==='pv'?'active':'';\n  $('#s-md').className = TAB==='md'?'active':'';\n  $('#s-rq').className = TAB==='rq'?'active':'';\n  $('#s-rt').className = TAB==='rt'?'active':'';\n  $('#s-us').className = TAB==='us'?'active':'';\n  $('#s-lg').className = TAB==='lg'?'active':'';\n}\n\n/* ---------- 概览 ---------- */\nfunction renderOv(){\n  var st=S.stats||{}, cfg=S.cfg||{};\n  var gw = (S.gwBase||'');\n  var html = '';\n  html += '<div class=\"gw\">'\n    + '<div class=\"lbl\">网关地址 · OpenAI 兼容接口</div>'\n    + '<div class=\"url\" id=\"gwUrl\">'+h(gw)+'</div>'\n    + '<div class=\"tok\">API Key 填：'+(cfg.gwToken? '<span class=\"mono\">'+h(cfg.gwToken)+'</span>' : '<span style=\"color:#ffb648\">未设置（建议去路由页设一个）</span>')+'</div>'\n    + '<div class=\"row\" style=\"margin-top:11px;gap:8px\">'\n    +   '<button class=\"btn sm\" onclick=\"copyGw()\">复制地址</button>'\n    +   '<button class=\"btn sm\" onclick=\"copyKey()\">复制 Key</button>'\n    +   '<button class=\"btn sm ghost\" onclick=\"document.querySelector(\\'[data-t=rt]\\').click()\">路由设置</button>'\n    + '</div></div>';\n\n  // 精确接口清单\n  var base = gw.replace(/\\/$/,'');\n  html += '<div class=\"card\"><div class=\"card-h\">接口清单（精确端点 · 可逐个复制）</div>';\n  [\n    ['POST', base+'/chat/completions', '对话（OpenAI 兼容 · 自动重试）'],\n    ['GET',  base+'/models',            '模型列表（虚拟池全量）'],\n    ['GET',  base+'/health',            '网关健康'],\n    ['GET',  (base||'https://example.com').replace(/\\/v1$/,'')+'/mh/', '面板']\n  ].forEach(function(e){\n    var id = 'ep'+e[0]+'_'+encodeURIComponent(e[1]).replace(/%2F/g,'_').replace(/%/g,'');\n    html += '<div style=\"padding:8px 0;border-bottom:1px solid var(--line)\">'\n      + '<div class=\"row\" style=\"align-items:center;gap:8px\">'\n      + '<span style=\"font-size:10px;color:var(--ac2);border:1px solid rgba(91,140,255,.4);border-radius:4px;padding:1px 5px;flex:none\">'+e[0]+'</span>'\n      + '<span class=\"mono\" style=\"font-size:11.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap\" title=\"'+h(e[1])+'\">'+h(e[1])+'</span>'\n      + '<button class=\"btn sm ghost\" onclick=\"copyText(document.querySelector(\\'#'+id+'\\').value)\">复制</button></div>'\n      + '<input type=\"hidden\" id=\"'+id+'\" value=\"'+h(e[1])+'\">'\n      + '<div style=\"font-size:10.5px;color:var(--tx3);margin:3px 0 0 36px\">'+e[2]+'</div></div>';\n  });\n  html += '</div>';\n\n  html += '<div class=\"stats\">'\n    + '<div class=\"stat\"><b style=\"color:var(--ok)\">'+(st.healthy||0)+'</b><span>可用模型</span></div>'\n    + '<div class=\"stat\"><b>'+(st.enabled||0)+'</b><span>已启用</span></div>'\n    + '<div class=\"stat\"><b>'+(st.providers||0)+'</b><span>提供商</span></div>'\n    + '</div>';\n\n  // ---- Token 用量 ----\n  var us = S.usage || {today:{},week:{},month:{},byDay:[],tops:[],total:{}};\n  var maxT = 0;\n  (us.byDay||[]).forEach(function(x){ if(x.t>maxT) maxT=x.t; });\n  var bars = '';\n  (us.byDay||[]).forEach(function(x){\n    var hp = maxT ? Math.max(2, Math.round(x.t/maxT*100)) : 2;\n    bars += '<div title=\"'+h(x.d)+' · '+fmtNum(x.t)+' tokens · '+x.n+' 次\" style=\"height:'+hp+'%\"></div>';\n  });\n\n  html += '<div class=\"card\">'\n    + '<div class=\"row\" style=\"margin-bottom:10px\"><div class=\"card-h\" style=\"margin:0;flex:1\">Token 消耗</div>'\n    + '<button class=\"btn sm ghost\" onclick=\"resetUsage()\">重置</button></div>'\n    + '<div class=\"stats\" style=\"margin-bottom:0\">'\n    +   '<div class=\"stat\"><b>'+fmtNum(us.today&&us.today.t)+'</b><span>今日</span></div>'\n    +   '<div class=\"stat\"><b>'+fmtNum(us.week&&us.week.t)+'</b><span>近 7 天</span></div>'\n    +   '<div class=\"stat\"><b>'+fmtNum(us.month&&us.month.t)+'</b><span>近 30 天</span></div>'\n    + '</div>'\n    + '<div class=\"bars\">'+bars+'</div>'\n    + '<div class=\"row\" style=\"justify-content:space-between;font-size:11.5px;color:var(--tx3)\">'\n    +   '<span>14 天前</span><span>今日 · '+(us.today&&us.today.n||0)+' 次请求</span>'\n    + '</div>';\n\n  if(us.tops && us.tops.length){\n    html += '<div style=\"margin-top:12px;border-top:1px solid var(--line);padding-top:10px\">';\n    us.tops.slice(0,4).forEach(function(t){\n      html += '<div class=\"row\" style=\"justify-content:space-between;padding:3px 0\">'\n        + '<span style=\"font-size:12.5px;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62%\" class=\"mono\">'+h(t.name)+'</span>'\n        + '<span class=\"mono\" style=\"font-size:12px;color:var(--tx3)\">'+fmtNum(t.t)+' · '+t.n+'次</span>'\n        + '</div>';\n    });\n    html += '</div>';\n  }\n  html += '</div>';\n\n  var lastCheck = 0, anyEnabled=0;\n  (S.models||[]).forEach(function(m){ if(m.checkedAt>lastCheck) lastCheck=m.checkedAt; if(m.enabled) anyEnabled++; });\n\n  html += '<div class=\"card\">'\n    + '<div class=\"card-h\">状态</div>'\n    + '<div class=\"row\" style=\"justify-content:space-between;margin-bottom:9px\"><span style=\"font-size:13.5px;color:var(--tx2)\">最近检测</span><span class=\"mono\">'+ago(lastCheck)+'</span></div>'\n    + '<div class=\"row\" style=\"justify-content:space-between;margin-bottom:9px\"><span style=\"font-size:13.5px;color:var(--tx2)\">轮询间隔</span><span class=\"mono\">每 '+(S.cfg&&S.cfg.checkMin||10)+' 分钟</span></div>'\n    + '<div class=\"row\" style=\"justify-content:space-between\"><span style=\"font-size:13.5px;color:var(--tx2)\">路由策略</span><span class=\"mono\">'+h(stratName(S.cfg&&S.cfg.strategy))+'</span></div>'\n    + '</div>';\n\n  if(!(S.models||[]).length){\n    html += '<div class=\"card\"><div class=\"empty\"><b>还没有模型</b>先去「提供商」添加一个 API，输入 Key 后会自动拉取模型列表。</div></div>';\n  } else {\n    var top = (S.models||[]).filter(function(m){return m.enabled}).sort(function(a,b){\n      if((a.ok?0:1)!==(b.ok?0:1)) return (a.ok?0:1)-(b.ok?0:1);\n      return (a.lat||9e9)-(b.lat||9e9);\n    }).slice(0,3);\n    if(top.length){\n      html += '<div class=\"card tight\"><div class=\"card-h\" style=\"padding:13px 14px 8px;margin:0\">当前优先使用</div>';\n      top.forEach(function(m,i){\n        html += '<div class=\"item\"><div class=\"dot '+(m.ok===true?'ok':(m.ok===false?'bad':'warn'))+'\"></div>'\n          + '<div class=\"main\"><div class=\"t\">'+h(m.alias||m.name)+(i===0?' <span class=\"tag ac\">首选</span>':'')+'</div>'\n          + '<div class=\"s\">'+h(m.pname)+' · '+(m.ok===true?'正常':(m.ok===false?'失败':'未检测'))+'</div></div>'\n          + '<span class=\"mono\" style=\"color:var(--tx2)\">'+(m.ok===true?ms(m.lat):'—')+'</span></div>';\n      });\n      html += '</div>';\n    }\n  }\n\n  html += '<div class=\"warnbox\"><b>怎么用：</b>把任意 OpenAI 兼容客户端（ChatBox / OpenCat / NextChat / LobeChat / 自建脚本）的 Base URL 设成上面那个地址，Key 填网关 Key，模型选面板里添加过的名字即可。不管填哪个模型名，路由都会自动挑当前最快的可用线路。</div>';\n\n  $('#s-ov').innerHTML = html;\n}\n\nfunction resetUsage(){\n  if(!confirm('清零所有 Token 统计？模型和 Key 不受影响。')) return;\n  api('usage.reset',{}).then(function(d){ toast(d.ok?'已清零':'失败', d.ok?'ok':'err'); load(); });\n}\nfunction stratName(s){\n  return {latency:'最快可用', priority:'优先级', weight:'权重随机', rr:'轮询'}[s] || '最快可用';\n}\nfunction copyGw(){ copyText((S.gwBase||'')); }\nfunction copyKey(){ copyText((S.cfg&&S.cfg.gwToken)||''); }\nfunction copyText(t){\n  if(!t){ toast('没有内容可复制'); return; }\n  if(navigator.clipboard && navigator.clipboard.writeText){\n    navigator.clipboard.writeText(t).then(function(){toast('已复制','ok')},function(){fallbackCopy(t)});\n  } else fallbackCopy(t);\n}\nfunction fallbackCopy(t){\n  var a=document.createElement('textarea'); a.value=t; a.style.position='fixed'; a.style.opacity='0';\n  document.body.appendChild(a); a.select();\n  try{ document.execCommand('copy'); toast('已复制','ok'); }catch(e){ toast('复制失败，请手动选中'); }\n  document.body.removeChild(a);\n}\n\n/* ---------- 提供商 ---------- */\nvar PRESETS = [\n  {n:'OpenAI', t:'openai', b:'https://api.openai.com/v1'},\n  {n:'DeepSeek', t:'openai', b:'https://api.deepseek.com/v1'},\n  {n:'Kimi', t:'openai', b:'https://api.moonshot.cn/v1'},\n  {n:'智谱 GLM', t:'openai', b:'https://open.bigmodel.cn/api/paas/v4'},\n  {n:'通义', t:'openai', b:'https://dashscope.aliyuncs.com/compatible-mode/v1'},\n  {n:'硅基流动', t:'openai', b:'https://api.siliconflow.cn/v1'},\n  {n:'OpenRouter', t:'openai', b:'https://openrouter.ai/api/v1'},\n  {n:'Groq', t:'openai', b:'https://api.groq.com/openai/v1'},\n  {n:'Gemini', t:'gemini', b:'https://generativelanguage.googleapis.com/v1beta'},\n  {n:'Anthropic', t:'anthropic', b:'https://api.anthropic.com/v1'},\n  {n:'自定义', t:'openai', b:''}\n];\n\nvar FORM = {name:'', base:'', key:'', type:'openai', preset:-1};\n\nfunction renderPv(){\n  var html = '';\n  html += '<div class=\"card\" id=\"addCard\">'\n    + '<div class=\"card-h\">添加提供商</div>'\n    + '<div class=\"fg\"><label class=\"f\">预设</label><div class=\"presets\" id=\"presets\">';\n  PRESETS.forEach(function(p,i){\n    html += '<span class=\"chip'+(FORM.preset===i?' on':'')+'\" data-i=\"'+i+'\">'+h(p.n)+'</span>';\n  });\n  html += '</div></div>'\n    + '<div class=\"fg\"><label class=\"f\">名称</label><input type=\"text\" id=\"fName\" value=\"'+h(FORM.name)+'\" placeholder=\"例如 DeepSeek\"></div>'\n    + '<div class=\"fg\"><label class=\"f\">Base URL</label><input type=\"text\" id=\"fBase\" value=\"'+h(FORM.base)+'\" placeholder=\"https://api.deepseek.com/v1\" autocapitalize=\"off\" autocorrect=\"off\" spellcheck=\"false\"></div>'\n    + '<div class=\"fg\"><label class=\"f\">API Key</label><input type=\"password\" id=\"fKey\" value=\"'+h(FORM.key)+'\" placeholder=\"sk-...\" autocapitalize=\"off\" autocorrect=\"off\" spellcheck=\"false\"></div>'\n    + '<button class=\"btn pri\" id=\"btnSave\" style=\"width:100%;justify-content:center\">保存</button>'\n    + '<div style=\"font-size:11.5px;color:var(--tx3);margin-top:9px;line-height:1.6\">保存后自动拉取模型列表。Base URL 要填到版本号为止，例如 <span class=\"mono\">https://api.deepseek.com/v1</span></div>'\n    + '</div>';\n\n  var ps = S.providers||[];\n  if(!ps.length){\n    html += '<div class=\"card\"><div class=\"empty\"><b>暂无提供商</b>选个预设，填上 Key 就行。</div></div>';\n  } else {\n    html += '<div class=\"card tight\"><div class=\"card-h\" style=\"padding:13px 14px 8px;margin:0\">已添加 ('+ps.length+')</div>';\n    ps.forEach(function(p){\n      var n = (S.models||[]).filter(function(m){return m.pid===p.id}).length;\n      var en = (S.models||[]).filter(function(m){return m.pid===p.id&&m.enabled}).length;\n      html += '<div class=\"item\">'\n        + '<div class=\"dot '+(p.ok===true?'ok':(p.ok===false?'bad':''))+'\"></div>'\n        + '<div class=\"main\"><div class=\"t\">'+h(p.name)+' <span class=\"tag\">'+h(p.type)+'</span>'\n        +   '<span class=\"tag ac\">'+(p.keyCount||1)+' 账号轮巡</span></div>'\n        + '<div class=\"s mono\">'+h(p.base)+'</div>'\n        + '<div class=\"s\">主 '+h(p.keyMask)+' · 模型 '+en+'/'+n+(p.lastErr?' · <span style=\"color:var(--bad)\">'+h(p.lastErr)+'</span>':'')+'</div>'\n        + keySlots(p)\n        + '</div>'\n        + '<div style=\"display:flex;flex-direction:column;gap:6px\">'\n        +   '<button class=\"btn sm\" onclick=\"syncP(\\''+p.id+'\\')\">拉取</button>'\n        +   '<button class=\"btn sm\" onclick=\"editKeys(\\''+p.id+'\\')\">账号</button>'\n        +   '<button class=\"btn sm danger\" onclick=\"delP(\\''+p.id+'\\')\">删</button></div></div>';\n    });\n    html += '</div>';\n  }\n  $('#s-pv').innerHTML = html;\n\n  // 表单状态：输入即存，重渲染自动回填\n  function syncForm(){\n    var n=$('#fName'), b=$('#fBase'), k=$('#fKey');\n    if(n) FORM.name = n.value;\n    if(b) FORM.base = b.value;\n    if(k) FORM.key  = k.value;\n  }\n  ['fName','fBase','fKey'].forEach(function(id){\n    var el=$('#'+id); if(el) el.addEventListener('input', syncForm);\n  });\n\n  $('#presets').addEventListener('click', function(e){\n    var c = e.target.closest('.chip'); if(!c) return;\n    var i = +c.dataset.i, pr = PRESETS[i];\n    Array.prototype.forEach.call($('#presets').children, function(x){x.classList.remove('on')});\n    c.classList.add('on');\n    FORM.preset = i; FORM.type = pr.t;\n    if(pr.b){ FORM.base = pr.b; if($('#fBase')) $('#fBase').value = pr.b; }\n    if(pr.n !== '自定义'){\n      FORM.name = pr.n;\n      if($('#fName')) $('#fName').value = pr.n;\n      if($('#fKey')) $('#fKey').focus();\n    }\n  });\n\n  $('#btnSave').addEventListener('click', function(){\n    syncForm();\n    var base = FORM.base.trim(), key = FORM.key.trim();\n    if(!base){ toast('先填 Base URL'); return; }\n    if(!key){ toast('先填 API Key'); return; }\n    var b = this; b.classList.add('busy'); b.disabled = true;\n    api('provider.add', {name: FORM.name.trim() || base, base: base, key: key, type: FORM.type}).then(function(d){\n      b.classList.remove('busy'); b.disabled = false;\n      if(!d.ok){ toast(d.err || '保存失败', 'err'); return; }\n      FORM.key = '';\n      toast('已保存，正在拉模型…', 'ok');\n      load();\n      api('provider.sync', {id: d.pid}).then(function(s2){\n        if(!s2.ok){ toast('拉取失败：' + (s2.err || '未知') + '｜可在列表里点「拉取」重试', 'err'); load(); return; }\n        if(s2.discovered && s2.discovered.length) openPicker(d.pid, s2.discovered, s2.models || []);\n        else toast('接口没返回模型列表', 'err');\n        load();\n      });\n    });\n  });\n}\n\nfunction syncP(id){\n  toast('正在拉取…');\n  api('provider.sync', {id:id}).then(function(d){\n    if(!d.ok){ toast(d.err||'拉取失败','err'); return; }\n    if(d.discovered && d.discovered.length) openPicker(id, d.discovered, d.models);\n    else toast('没有新模型');\n    if(d.added || d.disabled) toast('跟随上游：新增 '+(d.added||0)+' · 下线停用 '+(d.disabled||0)+'（回到请求页点「全部更新」看明细）','ok');\n    load();\n  });\n}\nfunction editKeys(id){\n  var p = (S.providers||[]).filter(function(x){return x.id===id})[0];\n  if(!p) return;\n  var cur = (p.keys||[]).map(function(k){ return typeof k === 'string' ? k : ''; }).filter(function(x){return !!x;});\n  var txt = prompt('账号密钥轮巡：一行一个（同一家可用多个账号）；留空保存原样。\\n请求时会依次轮着用，某个 429/401 自动冷却换下一个。',\n    cur.join('\\n'));\n  if(txt === null) return;\n  txt = txt.trim();\n  if(!txt) return;\n  api('provider.keys', {id:id, keys:txt}).then(function(d){\n    if(d.ok){\n      toast('已设置 '+d.keyCount+' 个账号轮巡'+(d.err?'（同步有点问题：'+d.err+'）':''), d.ok?'ok':'err');\n      load();\n    } else toast(d.err||'设置失败','err');\n  });\n}\nfunction delP(id){\n  if(!confirm('删除这个提供商和它的全部模型？')) return;\n  api('provider.del', {id:id}).then(function(d){ load(); toast(d.ok?'已删除':'失败', d.ok?'ok':'err'); });\n}\n\nfunction keySlots(p){\n  var ks = p.keys || [];\n  if(ks.length < 2) return '';\n  var out = '<div style=\"display:flex;gap:6px;flex-wrap:wrap;margin-top:7px\">';\n  ks.forEach(function(k){\n    var code = (typeof k === 'string') ? k : (k.mask || '');\n    var okv  = (typeof k === 'object') ? k.ok : null;\n    var cls  = okv === true ? 'ok' : (okv === false ? 'bad' : '');\n    if(cls === 'bad' && k && k.cooldown > Date.now()) cls = 'warn';\n    out += '<span class=\"tag '+cls+'\" style=\"font-size:10px;padding:2px 8px\">账号'+((typeof k === 'object')?(k.i||1):'?')+' '+code+'</span>';\n  });\n  return out + '</div>';\n}\n\n/* ---------- 模型选择器 ---------- */\nfunction openPicker(pid, all, have){\n  PKPID = pid; PICK = [];\n  var exist = {}; (have||[]).forEach(function(m){ exist[m]=1 });\n  $('#pkTitle').textContent = '发现 '+all.length+' 个模型';\n  $('#pkSub').textContent = have&&have.length ? '已添加 '+have.length+' 个' : '全选后添加';\n  var html='';\n  all.forEach(function(n){\n    var on = !!exist[n];\n    html += '<div class=\"pk'+(on?' on':'')+'\" data-n=\"'+h(n)+'\"><div class=\"cb\"></div>'\n      + '<div style=\"flex:1;font-size:14px\" class=\"mono\">'+h(n)+'</div>'\n      + (on?'<span class=\"tag ok\">已有</span>':'')+'</div>';\n  });\n  $('#pkBody').innerHTML = html;\n  $('#picker').classList.add('on');\n  $('#pkBody').onclick = function(e){\n    var r = e.target.closest('.pk'); if(!r) return;\n    r.classList.toggle('on');\n  };\n}\n$('#pkAll').addEventListener('click', function(){\n  var all=Array.prototype.slice.call($('#pkBody').querySelectorAll('.pk'));\n  var anyOff=all.some(function(x){return !x.classList.contains('on')});\n  all.forEach(function(x){ x.classList.toggle('on', anyOff) });\n});\n$('#pkCancel').addEventListener('click', function(){ $('#picker').classList.remove('on') });\n$('#pkOk').addEventListener('click', function(){\n  var names = Array.prototype.slice.call($('#pkBody').querySelectorAll('.pk.on')).map(function(x){return x.dataset.n});\n  if(!names.length){ toast('没选任何模型'); return; }\n  var b=this; b.classList.add('busy');\n  api('model.add', {pid:PKPID, names:names}).then(function(d){\n    b.classList.remove('busy');\n    $('#picker').classList.remove('on');\n    toast(d.ok? ('已添加 '+names.length+' 个'):'失败', d.ok?'ok':'err');\n    load();\n  });\n});\n\n/* ---------- 模型列表 ---------- */\nvar MFILTER = '';\nfunction renderMd(){\n  var ms_ = S.models||[];\n  var html = '';\n  html += '<div class=\"card\" style=\"padding:11px 12px\">'\n    + '<input type=\"text\" id=\"mq\" placeholder=\"搜索模型 / 提供商\" value=\"'+h(MFILTER)+'\">'\n    + '<div class=\"row wrap\" style=\"margin-top:10px;gap:7px\">'\n    + '<button class=\"btn sm\" onclick=\"bulk(1)\">全启用</button>'\n    + '<button class=\"btn sm\" onclick=\"bulk(0)\">全停用</button>'\n    + '<button class=\"btn sm\" onclick=\"checkSel()\" style=\"margin-left:auto\">检测以上</button>'\n    + '</div></div>';\n  var list = ms_.filter(function(m){\n    if(!MFILTER) return true;\n    var q=MFILTER.toLowerCase();\n    return (m.name+' '+(m.alias||'')+' '+m.pname).toLowerCase().indexOf(q)>=0;\n  });\n  if(!list.length){\n    html += '<div class=\"card\"><div class=\"empty\"><b>'+(ms_.length?'没匹配到':'还没有模型')+'</b>'+(ms_.length?'换个关键词试试':'先去「提供商」添加')+'</div></div>';\n  } else {\n    html += '<div class=\"card tight\">';\n    list.forEach(function(m){\n      var cd = m.cooldown && m.cooldown>Date.now();\n      html += '<div class=\"item\">'\n        + '<div class=\"sw'+(m.enabled?' on':'')+'\" onclick=\"toggleM(\\''+esc(m.id)+'\\','+(!m.enabled)+')\"></div>'\n        + '<div class=\"main\"><div class=\"t\">'+h(m.alias||m.name)\n        +   (m.ok===true?' <span class=\"tag ok\">'+ms(m.lat)+'</span>':(m.ok===false?' <span class=\"tag bad\">失败</span>':' <span class=\"tag\">未测</span>'))\n        +   (cd?' <span class=\"tag warn\">冷却</span>':'')\n        + '</div>'\n        + '<div class=\"s mono\">'+h(m.name)+' · '+h(m.pname)+(m.err?' · <span style=\"color:var(--bad)\">'+h(m.err)+'</span>':'')+'</div>'\n        + '<div class=\"s\">'+(m.checkedAt?ago(m.checkedAt):'—')+' · 命中 '+(m.hits||0)+' · 失败 '+(m.fails||0)+'</div></div>'\n        + '<div style=\"display:flex;flex-direction:column;gap:5px\">'\n        +   '<button class=\"btn sm ghost\" onclick=\"editAlias(\\''+esc(m.id)+'\\')\">改名</button>'\n        +   '<button class=\"btn sm danger\" onclick=\"delM(\\''+esc(m.id)+'\\')\">删</button>'\n        + '</div></div>';\n    });\n    html += '</div>';\n  }\n  $('#s-md').innerHTML = html;\n  var q=$('#mq');\n  if(q){\n    q.addEventListener('input', function(){\n      MFILTER=this.value; var pos=this.selectionStart;\n      renderMd();\n      var n=$('#mq'); if(n){ n.focus(); n.setSelectionRange(pos,pos); }\n    });\n  }\n}\nfunction esc(s){ return String(s).replace(/'/g,\"\\\\'\"); }\nfunction toggleM(id, on){\n  api('model.patch', {id:id, enabled:on}).then(function(){ load(); });\n}\nfunction bulk(on){\n  var ids=(S.models||[]).map(function(m){return m.id});\n  if(!ids.length) return;\n  api('model.patch', {ids:ids, enabled:on}).then(function(){ load(); toast(on?'已全启用':'已全停用','ok'); });\n}\nfunction checkSel(){\n  toast('检测中…');\n  api('check', {}).then(function(d){\n    if(!d.ok){ toast(d.err||'检测失败','err'); return; }\n    toast('检测完成：'+d.healthy+' 可用','ok'); load();\n  });\n}\nfunction delM(id){\n  var m=(S.models||[]).filter(function(x){return x.id===id})[0];\n  if(!m) return;\n  if(!confirm('从池子里移除「'+(m.alias||m.name)+'」？\\n（不会删除提供商）')) return;\n  api('model.del', {ids:[id]}).then(function(d){\n    toast(d.ok?'已移除':'失败', d.ok?'ok':'err'); load();\n  });\n}\nfunction editAlias(id){\n  var m=(S.models||[]).filter(function(x){return x.id===id})[0]; if(!m) return;\n  var v = prompt('别名（客户端里选模型时显示的名字，留空用原名）', m.alias||'');\n  if(v===null) return;\n  api('model.patch', {id:id, alias:v.trim()}).then(function(){ load(); });\n}\n\n/* ---------- 路由 ---------- */\nfunction renderRt(){\n  var c = S.cfg||{};\n  var html = '';\n  html += '<div class=\"card\"><div class=\"card-h\">策略</div>'\n    + '<div class=\"fg\"><label class=\"f\">选择策略</label><select id=\"cStrategy\">'\n    + opt('latency','最快可用（推荐）',c.strategy)\n    + opt('priority','优先级（自定义权重高者优先）',c.strategy)\n    + opt('weight','权重随机（按权重分摊）',c.strategy)\n    + opt('rr','轮询（依次循环）',c.strategy)\n    + '</select></div>'\n    + '<div class=\"grid2\">'\n    + '<div class=\"fg\"><label class=\"f\">数据保鲜 (分钟)</label><input type=\"number\" id=\"cStale\" min=\"1\" max=\"240\" value=\"'+(c.staleMin||5)+'\"></div>'\n    + '<div class=\"fg\"><label class=\"f\">探活间隔 (分钟)</label><input type=\"number\" id=\"cCheck\" min=\"1\" max=\"1440\" value=\"'+(c.checkMin||10)+'\"></div>'\n    + '</div>'\n    + '<div class=\"fg\"><label class=\"f\">网关 API Key（客户端填这个）</label>'\n    + '<div class=\"row\"><input type=\"text\" id=\"cTok\" class=\"mono\" value=\"'+h(c.gwToken||'')+'\" placeholder=\"留空 = 不校验\">'\n    + '<button class=\"btn sm\" onclick=\"genTok()\">生成</button></div></div>'\n    + '<div class=\"fg\"><label class=\"f\">上游超时 (秒)</label><input type=\"number\" id=\"cTmo\" min=\"5\" max=\"300\" value=\"'+Math.round((c.timeoutMs||60000)/1000)+'\"></div>'\n    + '<div class=\"row\" style=\"justify-content:space-between;margin:14px 0 4px\">'\n    +   '<div><div style=\"font-size:13.5px\">覆盖请求里的 model</div><div style=\"font-size:11.5px;color:var(--tx3)\">客户端随便填模型名，路由强制用选中的</div></div>'\n    +   '<div class=\"sw'+((c.overrideModel!==false)?' on':'')+'\" onclick=\"this.classList.toggle(\\'on\\')\" id=\"swOv\"></div></div>'\n    + '<div class=\"row\" style=\"justify-content:space-between;margin:14px 0 4px\">'\n    +   '<div><div style=\"font-size:13.5px\">懒检测（缓存过期时现测）</div><div style=\"font-size:11.5px;color:var(--tx3)\">更准，但首个请求会多花 0.3~2 秒</div></div>'\n    +   '<div class=\"sw'+((c.slidingCheck)?' on':'')+'\" onclick=\"this.classList.toggle(\\'on\\')\" id=\"swSl\"></div></div>'\n    + '<button class=\"btn pri\" id=\"btnSaveCfg\" style=\"width:100%;justify-content:center;margin-top:16px\">保存</button>'\n    + '</div>';\n\n  html += '<div class=\"card\" style=\"border-color:rgba(61,220,151,.4);background:linear-gradient(180deg,rgba(61,220,151,.07),var(--card))\"><div class=\"card-h\" style=\"color:var(--ok)\">永不中断模式</div>'\n    + '<div class=\"row\" style=\"justify-content:space-between;margin:2px 0 4px\">'\n    + '   <div><div style=\"font-size:13.5px\">自动重试 + 自动换模型</div><div style=\"font-size:11.5px;color:var(--tx3)\">上游任何错误（429/5xx/超时/断连）全部在网关层吞掉，绝不返回 App；自动换模型重试到成功</div></div>'\n    + '   <div class=\"sw'+((c.autoRetry!==false)?' on':'')+'\" onclick=\"this.classList.toggle(\\'on\\')\" id=\"swRt\"></div></div>'\n    + '<div class=\"fg\"><label class=\"f\">失败最长等待（分钟）</label>'\n    + '<div class=\"row\"><input type=\"number\" id=\"cRMax\" min=\"1\" max=\"60\" value=\"'+(c.retryMaxMin||10)+'\" style=\"width:90px\">'\n    + '<span style=\"font-size:11.5px;color:var(--tx3);margin-top:16px\">超时后返回友好提示文本（仍不是错误码），下一条消息自动续上</span></div></div>'\n    + '<button class=\"btn\" id=\"btnSaveRt\" style=\"width:100%;justify-content:center;margin-top:14px\">保存</button>'\n    + '</div>';\n\n  html += '<div class=\"card\"><div class=\"card-h\">定时任务·需与上面间隔一致</div>'\n    + '<div class=\"gw\" style=\"padding:12px;margin:0\"><div class=\"url\" style=\"font-size:11.5px\" id=\"cronLine\">'+h(cronExpr(c.checkMin||10))+'</div>'\n    + '<div class=\"row\" style=\"margin-top:9px\"><button class=\"btn sm\" onclick=\"copyCron()\">复制这一行</button></div></div>'\n    + '<div style=\"font-size:11.5px;color:var(--tx3);margin-top:9px;line-height:1.6\">这是 QX 里 [task_local] 的那一行。改了探活间隔，记得同步改成上面表达式；不装定时任务也能用，只是可用性数据不会自动刷新。</div>'\n    + '</div>';\n\n  html += '<div class=\"card\"><div class=\"card-h\">工作方式</div>'\n    + '<div style=\"font-size:12.8px;color:var(--tx2);line-height:1.75\">'\n    + '① 面板把你所有已启用的模型汇总成一个虚拟池。<br>'\n    + '② 客户端只认网关地址，请求进来后，路由从池里按策略挑 1 个，<br>'\n    + '&nbsp;&nbsp;&nbsp;换成那家的 Base URL 和 Key 转发出去。<br>'\n    + '③ 「轮询」由 QX 的定时任务每 N 分钟探活一次，把延迟和成败写进本地，<br>'\n    + '&nbsp;&nbsp;&nbsp;所以真正选模型时只读本地缓存，<b style=\"color:var(--ok)\">零网络、微秒级</b>。<br>'\n    + '④ 某家失败会进冷却，冷却期内不再被选中，自动轮到下一家。'\n    + '</div></div>';\n  $('#s-rt').innerHTML = html;\n  $('#btnSaveCfg').addEventListener('click', function(){\n    var b=this; b.classList.add('busy'); b.disabled=true;\n    api('cfg.set', {\n      strategy: $('#cStrategy').value,\n      staleMin: +$('#cStale').value||5,\n      checkMin: +$('#cCheck').value||10,\n      gwToken: $('#cTok').value.trim(),\n      timeoutMs: (+$('#cTmo').value||60)*1000,\n      overrideModel: $('#swOv').classList.contains('on'),\n      slidingCheck: $('#swSl').classList.contains('on')\n    }).then(function(d){\n      b.classList.remove('busy'); b.disabled=false;\n      toast(d.ok?'已保存':'保存失败', d.ok?'ok':'err'); load();\n    });\n  });\n  $('#btnSaveRt').addEventListener('click', function(){\n    var b=this; b.classList.add('busy'); b.disabled=true;\n    api('cfg.set', {\n      autoRetry: $('#swRt').classList.contains('on'),\n      retryMaxMin: +$('#cRMax').value||10,\n      retryBaseMs: (S.cfg||{}).retryBaseMs||1500\n    }).then(function(d){\n      b.classList.remove('busy'); b.disabled=false;\n      toast(d.ok?'已保存（永不中断模式生效）':'保存失败', d.ok?'ok':'err'); load();\n    });\n  });\n}\nfunction cronExpr(min){\n  if(min%60===0) return '0 */'+(min/60)+' * * * modelhub-cron.js';\n  return '*/'+min+' * * * * modelhub-cron.js';\n}\nfunction copyCron(){ copyText(cronExpr((S.cfg&&S.cfg.checkMin)||10)); }\nfunction opt(v,t,cur){ return '<option value=\"'+v+'\"'+(cur===v?' selected':'')+'>'+t+'</option>'; }\nfunction genTok(){\n  var s='sk-mh-'; var c='abcdef0123456789';\n  for(var i=0;i<28;i++) s+=c[Math.floor(Math.random()*16)];\n  $('#cTok').value=s;\n}\n\n/* ---------- 用量：GitHub 风仪表盘（每5小时/每日/每周/每月/总共）---------- */\nfunction heatLevel(t){\n  if(!t) return '';\n  if(t<100) return 'l1';\n  if(t<1000) return 'l2';\n  if(t<5000) return 'l3';\n  return 'l4';\n}\nfunction fmtT(n){\n  n=n||0;\n  if(n>=1e6) return (n/1e6).toFixed(1)+'M';\n  if(n>=1e4) return (n/1e3).toFixed(1)+'k';\n  return String(n);\n}\nfunction callFmtT(t){ var d=new Date(t); function p(n){return n<10?'0'+n:n}\n  return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()); }\nfunction renderUs(){\n  var u = S.usage || {};\n  var z={t:0,n:0,p:0,c:0};\n  function g(x){ return x||z; }\n  var today=g(u.today), yst=g(u.yesterday), week=g(u.week), weekISO=g(u.weekISO),\n      month=g(u.month), monthCal=g(u.monthCal)||month, total=g(u.total), w5h=g(u.w5h);\n  var html = '';\n  // ① 总览卡片（4 张）\n  html += '<div class=\"u4\" style=\"margin-bottom:12px\">'\n    + '<div class=\"ucard\"><b>'+fmtT(today.t)+'</b><span>今日</span><i>'+today.n+' 次调用</i></div>'\n    + '<div class=\"ucard\"><b>'+fmtT(weekISO.t)+'</b><span>本周（周一起）</span><i>'+weekISO.n+' 次调用</i></div>'\n    + '<div class=\"ucard\"><b>'+fmtT(monthCal.t)+'</b><span>本月</span><i>'+monthCal.n+' 次调用</i></div>'\n    + '<div class=\"ucard hl\"><b>'+fmtT(total.t)+'</b><span>总共（永久累计）</span><i>'+(total.n||0)+' 次调用 · 活跃 '+(u.activeDays||0)+' 天</i></div>'\n    + '</div>';\n  // ② 每 5 小时\n  var by5h = u.by5h || [];\n  var max5 = 0; by5h.forEach(function(x){ if(x.t>max5) max5=x.t; });\n  var b5 = '';\n  by5h.forEach(function(x){\n    var hp = max5 ? Math.max(4, Math.round(x.t/max5*100)) : 4;\n    b5 += '<div title=\"'+x.t+' tokens · '+x.n+' 次\" class=\"'+(x.t?'':'z')+'\" style=\"height:'+hp+'%\"></div>';\n  });\n  html += '<div class=\"card\"><div class=\"card-h\">每 5 小时</div>'\n    + '<div class=\"stats\" style=\"margin-bottom:8px\">'\n    +   '<div class=\"stat\"><b>'+fmtT(w5h.t)+'</b><span>当前 5 小时窗口</span></div>'\n    +   '<div class=\"stat\"><b>'+w5h.n+'</b><span>当前窗口调用</span></div>'\n    +   '<div class=\"stat\"><b>'+fmtT(by5h.reduce(function(a,x){return a+x.t},0))+'</b><span>近 5 天合计</span></div>'\n    + '</div>'\n    + '<div class=\"hbars\">'+b5+'</div>'\n    + '<div class=\"hnote\"><span>← 5 天前</span><span>现在 · 24 个窗口</span></div>'\n    + '</div>';\n  // ③ 热力图（近 105 天，GitHub 风）\n  var grid = u.grid || [];\n  var cells='';\n  grid.forEach(function(x){ cells += '<div class=\"c '+heatLevel(x.t)+'\" title=\"'+x.d+' · '+(x.t?fmtT(x.t)+' tokens / '+x.n+' 次':'无用量')+'\"></div>'; });\n  html += '<div class=\"card\"><div class=\"card-h\">每日贡献（近 105 天 · 永久保留）</div>'\n    + '<div class=\"heat\">'+cells+'</div>'\n    + '<div class=\"hnote\"><span>15 周</span><span>少 <i style=\"background:var(--line2)\"></i><i class=\"l1\"></i><i class=\"l2\"></i><i class=\"l3\"></i><i class=\"l4\"></i> 多</span></div>'\n    + '</div>';\n  // ④ 模型排行\n  if(u.tops && u.tops.length){\n    var mt=0; u.tops.forEach(function(t){ if(t.t>mt) mt=t.t; });\n    html += '<div class=\"card\"><div class=\"card-h\">模型用量 Top</div>';\n    u.tops.forEach(function(t){\n      var hp = mt ? Math.max(3, Math.round(t.t/mt*100)) : 3;\n      html += '<div style=\"margin:7px 0\">'\n        + '<div class=\"row\" style=\"justify-content:space-between;font-size:12.5px;padding:0\">'\n        + '<span class=\"mono\">'+h(t.name)+'</span><span style=\"color:var(--tx3);font-size:11.5px\">'+fmtT(t.t)+' tok · '+t.n+' 次</span></div>'\n        + '<div class=\"bar\" style=\"margin-top:5px\"><i style=\"width:'+hp+'%\"></i></div></div>';\n    });\n    html += '</div>';\n  }\n  // ⑤ 调用流水（最近 15 条；环形保留 500 条，聚合永久）\n  var rc = u.recentCalls || [];\n  if(rc.length){\n    html += '<div class=\"card clog\"><div class=\"card-h\">调用记录（最近 '+rc.length+' 条 · 流水环形 500）</div>';\n    rc.slice(-15).reverse().forEach(function(x){\n      var ms = x.ms ? Math.round(x.ms)+'ms' : '';\n      var rt = x.r ? '<span class=\"rt\">· 自动重试 '+x.r+' 次</span>' : '';\n      html += '<div class=\"row\" style=\"justify-content:space-between;font-size:12px\">'\n        + '<span class=\"mono\" style=\"color:var(--tx3)\">'+callFmtT(x.t)+'</span>'\n        + '<span style=\"flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap\">'+h(x.m||'—')+'</span>'\n        + '<span class=\"mono\" style=\"font-size:11px\">'+(x.ok?'<span class=\"ok\">✓</span> ':'<span class=\"no\">✗</span> ')\n        + x.tok+' tok'+(x.r?' '+rt:'')+' '+(ms?'· '+ms:'')+'</span></div>';\n    });\n    html += '</div>';\n  }\n  // ⑥ 操作\n  html += '<div class=\"row\" style=\"margin-top:4px\">'\n    + '<button class=\"btn\" onclick=\"copyUsage()\" style=\"flex:1;justify-content:center\">复制全量用量报告</button>'\n    + '<button class=\"btn sm danger\" onclick=\"resetUsage()\">清零</button>'\n    + '</div>';\n  $('#s-us').innerHTML = html;\n}\nfunction usageCopyText(){\n  var u = S.usage || {}, z={t:0,n:0};\n  function g(x){ return x||z; }\n  var today=g(u.today), weekISO=g(u.weekISO), week=g(u.week), monthCal=g(u.monthCal)||g(u.month),\n      total=g(u.total), w5h=g(u.w5h);\n  var L = ['【ModelHub 用量报告】',\n    '每5小时(当前窗口): '+fmtT(w5h.t)+' tokens / '+w5h.n+' 次',\n    '每日(今日): '+fmtT(today.t)+' tokens / '+today.n+' 次',\n    '每周(本周起周一): '+fmtT(weekISO.t)+' tokens / '+weekISO.n+' 次',\n    '每月(本月): '+fmtT(monthCal.t)+' tokens / '+monthCal.n+' 次',\n    '近7天: '+fmtT(week.t)+' tokens / '+week.n+' 次',\n    '总共: '+fmtT(total.t)+' tokens / '+(total.n||0)+' 次 · 活跃 '+(u.activeDays||0)+' 天',\n    '每天明细(近14天):'];\n  (u.byDay||[]).forEach(function(x){ L.push('  '+x.d+': '+(x.t? fmtT(x.t)+' tokens / '+x.n+' 次':'无用量')); });\n  if(u.tops && u.tops.length){\n    L.push('模型 Top:');\n    u.tops.slice(0,6).forEach(function(x){ L.push('  '+x.name+': '+fmtT(x.t)+' tokens / '+x.n+' 次'); });\n  }\n  return L.join('\\n');\n}\nfunction copyUsage(){ copyText(usageCopyText()); }\n\n/* ---------- 日志 ---------- */\nfunction renderLg(){\n  var lg = (S.logs||[]).slice().reverse();\n  var html='<div class=\"card tight\"><div class=\"card-h\" style=\"padding:13px 14px 8px;margin:0\">最近 '+lg.length+' 条</div>';\n  if(!lg.length) html+='<div class=\"empty\">暂无日志</div>';\n  else { html+='<pre class=\"log\">'; lg.forEach(function(x){ html+=h(fmtTime(x.t))+'  '+h(x.m)+'\\n' }); html+='</pre>' }\n  html += '</div><div class=\"row\"><button class=\"btn sm danger\" onclick=\"clearLog()\">清空日志</button></div>';\n  $('#s-lg').innerHTML = html;\n}\nfunction fmtTime(t){ var d=new Date(t); function p(n){return n<10?'0'+n:n} return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()); }\nfunction clearLog(){ api('log.clear',{}).then(function(){ load(); }); }\n\n/* ---------- 请求列表（精致版，参考截图） ---------- */\nvar RQ_ONLY = 'all', RQ_Q = '';\nfunction rqStyle(name){\n  var n = String(name||'').toLowerCase();\n  if(n.indexOf('image')>=0 || n.indexOf('video')>=0 || n.indexOf('audio')>=0) return {g:'linear-gradient(135deg,#ff8ac2,#c23f9e)', i:'✦'};\n  if(n.indexOf('pro')>=0) return {g:'linear-gradient(135deg,#ffb15f,#ef5a2b)', i:'★'};\n  if(n.indexOf('flash')>=0) return {g:'linear-gradient(135deg,#5ec2ff,#2f6fd8)', i:'⚡'};\n  if(n.indexOf('re')>=0 || n.indexOf('think')>=0) return {g:'linear-gradient(135deg,#a78bfa,#5b3bc4)', i:'◍'};\n  return {g:'linear-gradient(135deg,#4ddba0,#178f66)', i:'◈'};\n}\nfunction rqStars(n){ n=n||0; return n>0 ? new Array(Math.min(3,n)+1).join('★') : ''; }\nfunction renderRq(){\n  var all = (S.requests||[]).slice().reverse();\n  var okN = 0; all.forEach(function(c){ if(c.ok) okN++; });\n  var html = '';\n  html += '<div class=\"rq-head\"><div><div class=\"rq-title\">请求列表</div>'\n    + '<div class=\"rq-sub\">共 '+all.length+' 条 · 成功 '+okN+' · 失败 '+(all.length-okN)+'</div></div>'\n    + '<button class=\"rq-pill\" id=\"rqUpdate\">全部更新</button></div>';\n  html += '<div class=\"rq-filters\" id=\"rqFilters\">'\n    + '<span data-f=\"all\" class=\"on\">全部</span>'\n    + '<span data-f=\"ok\">成功</span>'\n    + '<span data-f=\"bad\">失败</span>'\n    + '<span data-f=\"key\">账号轮巡</span></div>';\n\n  var q = RQ_Q.toLowerCase();\n  var rows = all.filter(function(c){\n    var keep = true;\n    if(RQ_ONLY==='ok') keep = !!c.ok;\n    else if(RQ_ONLY==='bad') keep = !c.ok;\n    else if(RQ_ONLY==='key') keep = c.slot>0;\n    if(!keep || !q) return keep;\n    return ((c.model||'')+' '+(c.m||'')+' '+(c.pname||'')+' '+(c.status||'')+' 账号'+(c.slot>0?(c.slot+1):1)+' '+(c.url||'')).toLowerCase().indexOf(q)>=0;\n  });\n\n  html += '<div class=\"card tight\" style=\"padding:6px 14px 14px\">';\n  if(!rows.length){\n    html += '<div class=\"empty\"><b>'+(all.length?'没匹配到':'暂无请求记录')+'</b>'\n      + (all.length?'换个关键词或筛选试试':'客户端往网关发过一次请求后，这里就会逐条列出来')+'</div>';\n  } else {\n    rows.slice(0,120).forEach(function(c){\n      var g = rqStyle(c.model || c.m);\n      var cl = c.ok ? 'ok' : (c.r>0 ? 'retry' : 'bad');\n      var slot = (c.slot>0) ? '<span>账号'+(c.slot+1)+'</span>' : '';\n      html += '<div class=\"rq-item\">'\n        + '<div class=\"rq-ic\" style=\"background:'+g.g+'\"><span>'+g.i+'</span></div>'\n        + '<div class=\"rq-main\">'\n        +   '<div class=\"rq-t\">'+h(c.model || c.m || '(未指定)')+'</div>'\n        +   '<div class=\"rq-m\"><span class=\"ic\">◷</span><span>'+ms(c.ms)+'</span>'\n        +     '<span class=\"rq-st '+cl+'\">'+(c.status||'—')+'</span>'\n        +     '<span class=\"rq-stars\">'+rqStars(c.r)+'</span>'+slot\n        +     '<span style=\"color:#4f5765\">'+h(c.key||'')+'</span></div>'\n        +   '<div class=\"rq-u\">'+h(c.url || ((c.pname||'')+' → 上游'))+'</div>'\n        + '</div>'\n        + '<div class=\"rq-time\">'+ago(c.t)+'</div>'\n        + '</div>';\n    });\n  }\n  html += '</div>';\n  html += '<div class=\"rq-bar\"><div class=\"rq-find\"><span style=\"color:var(--tx3)\">⌕</span>'\n    + '<input id=\"rqSearch\" placeholder=\"搜索模型 / 状态 / 账号\" value=\"'+h(RQ_Q)+'\"></div>'\n    + '<div class=\"rq-go\" id=\"rqGo\" title=\"跟随上游刷新\">⟳</div></div>';\n  $('#s-rq').innerHTML = html;\n\n  var s = $('#rqSearch');\n  if(s){\n    s.addEventListener('input', function(){\n      RQ_Q = this.value; var pos = this.selectionStart;\n      renderRq();\n      var n = $('#rqSearch'); if(n){ n.focus(); n.setSelectionRange(pos,pos); }\n    });\n  }\n  $('#rqUpdate').addEventListener('click', function(){\n    var b = this; b.classList.add('busy'); b.disabled = true; b.textContent = '更新中…';\n    api('models.refresh', {}).then(function(d){\n      b.classList.remove('busy'); b.disabled = false; b.textContent = '全部更新';\n      toast(d.ok ? ('已跟随上游：新增 '+d.added+' · 下线停用 '+d.disabled) : ((d.errs&&d.errs[0])||'刷新失败'),\n        d.ok ? 'ok' : 'err');\n      load();\n    });\n  });\n  $('#rqGo').addEventListener('click', function(){ $('#rqUpdate').click(); });\n  $('#rqFilters').addEventListener('click', function(e){\n    var t = e.target.closest('span[data-f]'); if(!t) return;\n    RQ_ONLY = t.dataset.f; renderRq();\n  });\n}\n\n/* ---------- 交互绑定 ---------- */\ndocument.querySelector('.tabs').addEventListener('click', function(e){\n  var b=e.target.closest('button[data-t]'); if(!b) return;\n  Array.prototype.forEach.call(this.children, function(x){x.classList.remove('on')});\n  b.classList.add('on'); TAB=b.dataset.t;\n  window.scrollTo(0,0); render();\n});\n$('#btnCheck').addEventListener('click', function(){\n  var b=this; b.classList.add('busy'); b.disabled=true;\n  api('check', {}).then(function(d){\n    b.classList.remove('busy'); b.disabled=false;\n    toast(d.ok? ('完成：'+d.healthy+'/'+d.total+' 可用') : (d.err||'失败'), d.ok?'ok':'err');\n    load();\n  });\n});\n$('#btnAdd').addEventListener('click', function(){\n  if(TAB!=='pv'){ document.querySelector('[data-t=pv]').click(); }\n  setTimeout(function(){ var n=$('#fName'); if(n){n.focus(); n.scrollIntoView({block:'center',behavior:'smooth'})} }, 60);\n});\n\n/* ============ Mock（浏览器预览用） ============ */\nfunction mockState(){\n  var now=Date.now();\n  return {ok:true, gwBase:'http://127.0.0.1:9999', cfg:{strategy:'latency',staleMin:5,checkMin:10,gwToken:'sk-mh-8f3a91c4e77b2d06',timeoutMs:60000,overrideModel:true,slidingCheck:false},\n    providers:[\n      {id:'p1',name:'Agnes 2.0',type:'openai',base:'https://api.agnes-ai.cn/v1',keyMask:'sk-21l••••whw',keyCount:3,\n        keys:[{i:1,mask:'sk-21l••••whw',ok:true,fails:0,cooldown:0,hits:12,last:now-8000},\n              {i:2,mask:'sk-GvB••••sT3D8',ok:true,fails:1,cooldown:now+45000,hits:7,last:now-12000},\n              {i:3,mask:'sk-XaG••••eS82',ok:false,fails:2,cooldown:now+300000,hits:3,last:now-30000}],\n        ok:true,models:4,lastErr:''},\n      {id:'p2',name:'硅基流动',type:'openai',base:'https://api.siliconflow.cn',keyMask:'sk-••••91cd',keyCount:1,keys:[],ok:true,models:3,lastErr:''},\n      {id:'p3',name:'Groq',type:'openai',base:'https://api.groq.com/openai',keyMask:'gsk-••••k2m9',ok:false,models:1,lastErr:'401 Unauthorized'}\n    ],\n    models:[\n      {id:'p1::deepseek-chat',pid:'p1',pname:'DeepSeek',name:'deepseek-chat',alias:'',enabled:true,ok:true,lat:412,checkedAt:now-120000,hits:184,fails:2,err:''},\n      {id:'p1::deepseek-reasoner',pid:'p1',pname:'DeepSeek',name:'deepseek-reasoner',alias:'慢思考',enabled:true,ok:true,lat:1580,checkedAt:now-120000,hits:23,fails:0,err:''},\n      {id:'p2::Qwen/Qwen3-235B',pid:'p2',pname:'硅基流动',name:'Qwen/Qwen3-235B',alias:'qwen',enabled:true,ok:true,lat:366,checkedAt:now-180000,hits:96,fails:1,err:''},\n      {id:'p2::deepseek-ai/DeepSeek-V3',pid:'p2',pname:'硅基流动',name:'deepseek-ai/DeepSeek-V3',alias:'',enabled:true,ok:true,lat:890,checkedAt:now-180000,hits:41,fails:0,err:''},\n      {id:'p2::moonshotai/Kimi-K2',pid:'p2',pname:'硅基流动',name:'moonshotai/Kimi-K2',alias:'',enabled:false,ok:null,lat:0,checkedAt:0,hits:0,fails:0,err:''},\n      {id:'p3::llama-3.3-70b',pid:'p3',pname:'Groq',name:'llama-3.3-70b-versatile',alias:'',enabled:true,ok:false,lat:0,checkedAt:now-300000,hits:5,fails:9,err:'401 Unauthorized',cooldown:now+600000}\n    ],\n    stats:{total:6,enabled:5,healthy:4,providers:3,fastest:'qwen',fastestMs:366},\n    requests: mockCalls,\n    usage:{today:{p:3120,c:4180,t:7300,n:7},yesterday:{t:11000,n:20},week:{p:41200,c:53100,t:94300,n:96},weekISO:{t:60000,n:58},\n      month:{p:186000,c:241000,t:427000,n:412},monthCal:{p:186000,c:241000,t:427000,n:412},\n      total:{p:520000,c:680000,t:1200000,n:1180},w5h:{t:1700,n:12},by5h:mockBy5h,grid:mockGrid,\n      activeDays:41,totalCalls:1180,recentCalls:mockCalls,\n      byDay:[{d:'11-09',t:21000,n:22},{d:'11-10',t:34000,n:31},{d:'11-11',t:18000,n:19},{d:'11-12',t:52000,n:48},\n             {d:'11-13',t:61000,n:55},{d:'11-14',t:28000,n:26},{d:'11-15',t:12000,n:11},{d:'11-16',t:44000,n:40},\n             {d:'11-17',t:73000,n:66},{d:'11-18',t:39000,n:35},{d:'11-19',t:25000,n:23},{d:'11-20',t:58000,n:52},\n             {d:'11-21',t:67000,n:60},{d:'11-22',t:7300,n:7}],\n      tops:[{id:'p2::Qwen/Qwen3-235B',name:'Qwen/Qwen3-235B',t:420000,n:380},\n            {id:'p1::deepseek-chat',name:'deepseek-chat',t:310000,n:290},\n            {id:'p1::deepseek-reasoner',name:'deepseek-reasoner',t:180000,n:150}]},\n    logs:[{t:now-60000,m:'[check] 6 个模型检测完成，4 可用'},{t:now-120000,m:'[route] 选中 p2::Qwen/Qwen3-235B 412ms'},{t:now-300000,m:'[check] p3::llama-3.3-70b 失败：401 Unauthorized'},{t:now-3600000,m:'[init] 面板启动'}]\n  };\n}\nvar mockBy5h=(function(){var a=[];for(var i=0;i<24;i++){a.push({b:i,t:Math.round(Math.random()*2200),n:Math.round(Math.random()*20)});}return a;})();\nvar mockGrid=(function(){var a=[],d=new Date();for(var g=104;g>=0;g--){var dd=new Date(d.getTime()-g*86400000);var key=(dd.getMonth()+1)+'-'+dd.getDate();var r=Math.random();a.push({d:key,t:Math.round(r*r*4000),n:Math.round(r*30)});}return a;})();\nvar mockCalls=(function(){var a=[],now=Date.now();for(var i=0;i<15;i++){a.push({t:now-i*4300000,m:['agnes-3.0-flash','gpt-4o-mini','agnes-2.5-pro'][i%3],tok:Math.round(Math.random()*3000),ms:Math.round(Math.random()*4000),r:i%4===0?2:0,ok:i===7?0:1});}return a;})();\nfunction mockApi(path, body){\n  return new Promise(function(res){\n    setTimeout(function(){\n      var st = mockState();\n      if(path==='state') return res(st);\n      if(path==='model.patch'){ return res({ok:true}); }\n      if(path==='check'){ return res({ok:true,healthy:4,total:6}); }\n      if(path==='provider.add'){ return res({ok:true,pid:'p9',discovered:['deepseek-chat','deepseek-reasoner','deepseek-coder'],models:[]}); }\n      if(path==='provider.sync'){ return res({ok:true,discovered:['deepseek-chat','deepseek-reasoner','deepseek-coder','deepseek-v3'],models:['deepseek-chat'],added:2,disabled:0}); }\n      if(path==='provider.keys'){ return res({ok:true,keyCount:3}); }\n      if(path==='models.refresh'){ return res({ok:true,added:1,disabled:0}); }\n      if(path==='requests'){ return res({ok:true,requests:mockCalls.map(function(c){return {t:c.t,m:c.m,model:c.m,ms:c.ms,status:c.ok?200:429,ok:!!c.ok,slot:c.r,r:c.r,url:'https://api.agnes-ai.cn/v1/chat/completions',key:'sk-21l••••whw',pname:'Agnes 2.0',tok:c.tok};})}); }\n      if(path==='model.add'){ return res({ok:true}); }\n      if(path==='cfg.set'){ return res({ok:true}); }\n      res({ok:true});\n    }, 220);\n  });\n}\n\n/* ============ 启动 ============ */\nload();\nsetInterval(function(){\n  var a = document.activeElement;\n  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;  // 正在填表，不要刷\n  if ($('#picker') && $('#picker').classList.contains('on')) return;\n  load();\n}, 20000);\n</script>\n</body>\n</html>\n";
 
 // ===== 公共逻辑 =====
 /* ==========================================================================
@@ -16,9 +16,17 @@ var MH_HTML_ = "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"
  * ========================================================================== */
 var MH = (function () {
   var KEY = 'modelhub.state.v1';
-  // Agnes 密钥（base64 解码后的 sk- 值）
-  var KEY_AGNES = 'sk-XaGjXJS77FniRVmacdbsfUwf1OR4wtUxTSNtCFg4cV1HeS82';
+  /* Agnes 三账号密钥 —— 同一家的免费额度，三个账号轮着用（模型名保持不变）
+   * 顺序即轮巡顺序；任一账号 401/403/429 会自动冷却并切到下一个 */
+  var KEY_AGNES_LIST = [
+    'sk-21lAjV5PExy2f4DBKgkbL8pITcKTCtyWxGjiuLqaviJgJwhw',
+    'sk-GvBHK8cXDDmBak9reQmzaW6AoK3EgjuI6UC9nJv2LsVuT3D8',
+    'sk-XaGjXJS77FniRVmacdbsfUwf1OR4wtUxTSNtCFg4cV1HeS82'
+  ];
+  var KEY_AGNES = KEY_AGNES_LIST[2];
+  var AGNES_KEY_VER = 3;   // 密钥集合版本：升级时把新内置密钥合并进去
   var MAXLOG = 200;
+  var MAXCALL = 300;      // 请求明细条数
 
   function now() { return Date.now(); }
 
@@ -31,7 +39,8 @@ var MH = (function () {
         strategy: 'latency', staleMin: 5, checkMin: 10,
         gwToken: '', timeoutMs: 60000, overrideModel: true, slidingCheck: false,
         checkMode: 'ping',
-        autoRetry: true, retryMaxMin: 10, retryBaseMs: 1500
+        autoRetry: true, retryMaxMin: 10, retryBaseMs: 1500,
+        followUpstream: true
       },
       usage: null,
       logs: []
@@ -60,13 +69,12 @@ var MH = (function () {
 
   /* ===== Agnes 预置（每次 load 自动注入，幂等）=====
    * base 用 /v1（ModelHub 会拼 /models 与 /chat/completions）
-   * key 为 base64 解码后的真实 sk- 密钥
-   * 预置 4 个纯文本 chat 模型；image/video 走面板「刷新模型」手动勾选
+   * 三账号同一家：keys[] 轮巡，模型名保持不变
+   * 预置 4 个纯文本 chat 模型；上游新增/下线的模型由「跟随上游」自动增删
    */
   var AGNES = {
     id: 'p_agnes', name: 'Agnes 2.0', type: 'openai',
-    base: 'https://api.agnes-ai.cn/v1',
-    key: KEY_AGNES
+    base: 'https://api.agnes-ai.cn/v1'
   };
   var AGNES_CHAT = ['agnes-3.0-flash','agnes-2.5-flash','agnes-2.5-pro','agnes-3.0-pro'];
 
@@ -74,36 +82,54 @@ var MH = (function () {
     var p = null;
     for (var i = 0; i < st.providers.length; i++) if (st.providers[i].id === AGNES.id) { p = st.providers[i]; break; }
     if (!p) {
-      p = { id: AGNES.id, name: AGNES.name, type: AGNES.type, base: AGNES.base, key: AGNES.key,
+      p = { id: AGNES.id, name: AGNES.name, type: AGNES.type, base: AGNES.base,
+            key: KEY_AGNES_LIST[0], keys: KEY_AGNES_LIST.slice(), keyStates: [], rr: 0,
             ok: null, lastErr: '', lastSync: 0, added: now() };
       st.providers.push(p);
     }
-    // key 可能因升级而更新，始终同步
-    p.key = AGNES.key;
+    // 密钥集合：首次内置；版本升级时把新内置密钥合并进去（保留用户自己加的）
+    if (!p.keys || !p.keys.length) { p.keys = KEY_AGNES_LIST.slice(); p.key = p.keys[0]; }
+    if (p.keySetVer !== AGNES_KEY_VER) {
+      for (var kk = 0; kk < KEY_AGNES_LIST.length; kk++) {
+        if (p.keys.indexOf(KEY_AGNES_LIST[kk]) < 0) p.keys.push(KEY_AGNES_LIST[kk]);
+      }
+      p.keySetVer = AGNES_KEY_VER;
+    }
+    if (!p.key || p.keys.indexOf(p.key) < 0) p.key = p.keys[0];
+    if (!p.keyStates || !p.keyStates.length) p.keyStates = [];
+    if (p.rr === undefined) p.rr = 0;
     var have = {};
     for (var m = 0; m < st.models.length; m++) have[st.models[m].id] = 1;
     for (var w = 0; w < AGNES_CHAT.length; w++) {
       var mid = AGNES.id + '::' + AGNES_CHAT[w];
       if (!have[mid]) st.models.push({
-        id: mid, pid: AGNES.id, name: AGNES_CHAT[w], alias: '', enabled: true,
+        id: mid, pid: AGNES.id, name: AGNES_CHAT[w], alias: '', enabled: true, auto: 1, upstream: 1,
         ok: null, lat: 0, checkedAt: 0, err: '', cooldown: 0, hits: 0, fails: 0, w: 1, p: 0, added: now()
       });
     }
   }
 
+  var _st = null;
   function load() {
+    if (_st) { seedAgnes(_st); return _st; }
     var st;
     try {
       var s = $prefs.valueForKey(KEY);
       st = s ? migrate(JSON.parse(s)) : dflt();
     } catch (e) { st = dflt(); }
     seedAgnes(st);
+    _st = st;
     return st;
   }
+
+  // 强制重读 $prefs（跨脚本写入后用）
+  function reload() { _st = null; return load(); }
 
   function save(st) {
     try {
       if (st.logs && st.logs.length > MAXLOG) st.logs = st.logs.slice(-MAXLOG);
+      if (st.usage && st.usage.calls && st.usage.calls.length > MAXCALL) st.usage.calls = st.usage.calls.slice(-MAXCALL);
+      _st = st;
       return $prefs.setValueForKey(JSON.stringify(st), KEY);
     } catch (e) { return false; }
   }
@@ -152,16 +178,93 @@ var MH = (function () {
       ':generateContent?key=' + encodeURIComponent(p.key);
   }
 
+  /* ---------- 多账号密钥轮巡 ---------- */
+  function keysOf(p) {
+    if (!p) return [];
+    var ks = [];
+    if (p.keys && p.keys.length) ks = p.keys.slice();
+    if (p.key && ks.indexOf(p.key) < 0) ks.unshift(p.key);
+    var out = [];
+    for (var i = 0; i < ks.length; i++) {
+      var k = String(ks[i] || '').trim();
+      if (k && out.indexOf(k) < 0) out.push(k);
+    }
+    return out;
+  }
+
+  function keyStates(p) {
+    if (!p) return [];
+    if (!p.keyStates || !p.keyStates.length) p.keyStates = [];
+    var n = keysOf(p).length;
+    for (var i = 0; i < n; i++) {
+      if (!p.keyStates[i]) p.keyStates[i] = { ok: null, fails: 0, cooldown: 0, err: '', hits: 0, last: 0 };
+    }
+    p.keyStates.length = n;
+    return p.keyStates;
+  }
+
+  // 轮巡取下一个可用账号；全部在冷却时返回最早解冻的那个（-1 = 一个 key 都没有）
+  function keyPick(p, skip) {
+    var ks = keysOf(p);
+    if (!ks.length) return -1;
+    var t = now(), sts = keyStates(p);
+    var start = (p.rr || 0) % ks.length;
+    for (var i = 0; i < ks.length; i++) {
+      var idx = (start + i) % ks.length;
+      if (skip && skip.indexOf(idx) >= 0) continue;
+      var s = sts[idx];
+      if (s.cooldown && s.cooldown > t) continue;
+      p.rr = (idx + 1) % ks.length;
+      s.hits = (s.hits || 0) + 1;
+      s.last = t;
+      return idx;
+    }
+    var best = -1, bt = Infinity;
+    for (var j = 0; j < ks.length; j++) {
+      if (skip && skip.indexOf(j) >= 0) continue;
+      var c = sts[j].cooldown || 0;
+      if (c < bt) { bt = c; best = j; }
+    }
+    return best;
+  }
+
+  // 账号失败分级冷却：401/403 长时间休，429 指数退避，5xx/网络短暂冷却
+  function keyFail(p, idx, status, msg) {
+    var sts = keyStates(p);
+    var s = sts[idx];
+    if (!s) return;
+    s.fails = (s.fails || 0) + 1;
+    s.ok = false;
+    s.err = msg || ('HTTP ' + status);
+    var cd;
+    if (status === 401 || status === 403) cd = 30 * 60000;
+    else if (status === 429) cd = Math.min(15 * 60000, 30000 * Math.pow(2, Math.min(5, s.fails - 1)));
+    else cd = Math.min(60000, 6000 * Math.pow(2, Math.min(3, s.fails - 1)));
+    s.cooldown = now() + cd;
+  }
+
+  function keyOk(p, idx) {
+    var sts = keyStates(p);
+    var s = sts[idx];
+    if (!s) return;
+    s.ok = true; s.fails = 0; s.cooldown = 0; s.err = ''; s.last = now();
+  }
+
   /* ---------- 请求头 ---------- */
-  function authHeaders(p) {
+  function authHeaders(p, keyIdx) {
     var h = { 'Content-Type': 'application/json' };
+    var key = p.key;
+    if (keyIdx !== undefined && keyIdx !== null && keyIdx >= 0) {
+      var ks = keysOf(p);
+      if (ks[keyIdx]) key = ks[keyIdx];
+    }
     if (p.type === 'anthropic') {
-      h['x-api-key'] = p.key;
+      h['x-api-key'] = key;
       h['anthropic-version'] = '2023-06-01';
     } else if (p.type === 'gemini') {
-      h['x-goog-api-key'] = p.key;
+      h['x-goog-api-key'] = key;
     } else {
-      h['Authorization'] = 'Bearer ' + p.key;
+      h['Authorization'] = 'Bearer ' + key;
     }
     return h;
   }
@@ -272,39 +375,120 @@ var MH = (function () {
     return 'HTTP ' + status + (t ? ' · ' + t : '');
   }
 
-  /* ---------- 模型发现 ---------- */
-  // cb(err, models[])
+  /* ---------- 模型发现（多账号合并） ---------- */
+  // cb(err, models[]) —— 逐个账号拉取并取并集，三份清单拼一份；
+  // 每个账号的成败写进 keyStates，顺便完成账号健康体检
   function discover(p, cb) {
-    var req = { url: urlModels(p), method: 'GET', headers: authHeaders(p) };
-    $task.fetch(req).then(function (r) {
-      if (r.statusCode !== 200) return cb(errText(r.statusCode, r.body));
-      var ms = parseModels(p, r.body);
-      if (!ms.length) return cb('接口返回 200 但没有模型字段');
-      cb(null, ms);
-    }, function (e) { cb('连接失败: ' + ((e && e.error) || '未知')); });
+    var ks = keysOf(p);
+    if (!ks.length) return cb('没有可用的 Key');
+    var union = [], anyOk = false, lastErr = '', i = 0;
+    function step() {
+      if (i >= ks.length) {
+        if (anyOk && union.length) return cb(null, union);
+        return cb(lastErr || '全部账号都拉取失败');
+      }
+      var idx = i++;
+      var req = { url: urlModels(p), method: 'GET', headers: authHeaders(p, idx) };
+      $task.fetch(req).then(function (r) {
+        if (r.statusCode === 200) {
+          var ms2 = parseModels(p, r.body);
+          if (ms2.length) {
+            anyOk = true;
+            keyOk(p, idx);
+            for (var k = 0; k < ms2.length; k++) if (union.indexOf(ms2[k]) < 0) union.push(ms2[k]);
+          } else {
+            lastErr = '接口返回 200 但没有模型字段';
+            keyFail(p, idx, 200, lastErr);
+          }
+        } else {
+          lastErr = errText(r.statusCode, r.body);
+          keyFail(p, idx, r.statusCode, lastErr);
+        }
+        step();
+      }, function (e) {
+        lastErr = '连接失败: ' + ((e && e.error) || '未知');
+        keyFail(p, idx, 0, lastErr);
+        step();
+      });
+    }
+    step();
   }
 
-  /* ---------- 健康探测 ---------- */
+  /* ---------- 健康探测（单账号失败自动换账号） ---------- */
   // cb(err, latencyMs)
   function probe(p, model, mode, cb) {
-    var t0 = now();
-    if (mode === 'models') {
-      var req0 = { url: urlModels(p), method: 'GET', headers: authHeaders(p) };
-      $task.fetch(req0).then(function (r) {
-        if (r.statusCode !== 200) return cb(errText(r.statusCode, r.body), 0);
-        var ms = parseModels(p, r.body);
-        if (ms.length && ms.indexOf(model) < 0) return cb('列表里没有这个模型', 0);
-        cb(null, now() - t0);
-      }, function (e) { cb('连接失败: ' + ((e && e.error) || '未知'), 0); });
-      return;
+    var ks = keysOf(p);
+    if (!ks.length) return cb('没有可用的 Key', 0);
+    var tried = [];
+    attempt();
+    function attempt() {
+      var idx = keyPick(p, tried);
+      if (idx < 0) return cb('没有可用的 Key', 0);
+      tried.push(idx);
+      var t0 = now();
+      function failIdx(status, msg) {
+        keyFail(p, idx, status, msg);
+        // 账号级错误（401/403/429）→ 换下一个账号再试
+        if ((status === 401 || status === 403 || status === 429) && tried.length < ks.length) return attempt();
+        cb(msg, 0);
+      }
+      if (mode === 'models') {
+        var req0 = { url: urlModels(p), method: 'GET', headers: authHeaders(p, idx) };
+        $task.fetch(req0).then(function (r) {
+          if (r.statusCode !== 200) return failIdx(r.statusCode, errText(r.statusCode, r.body));
+          var ms2 = parseModels(p, r.body);
+          if (ms2.length && ms2.indexOf(model) < 0) return failIdx(200, '列表里没有这个模型');
+          keyOk(p, idx);
+          cb(null, now() - t0);
+        }, function (e) { failIdx(0, '连接失败: ' + ((e && e.error) || '未知')); });
+        return;
+      }
+      var url = (p.type === 'gemini') ? urlGemini(p, model) : urlChat(p);
+      var req = { url: url, method: 'POST', headers: authHeaders(p, idx), body: bodyChat(p, model, 'hi', 1) };
+      $task.fetch(req).then(function (r) {
+        var lat = now() - t0;
+        if (r.statusCode >= 200 && r.statusCode < 300) { keyOk(p, idx); return cb(null, lat); }
+        failIdx(r.statusCode, errText(r.statusCode, r.body));
+      }, function (e) { failIdx(0, '连接失败: ' + ((e && e.error) || '未知')); });
     }
-    var url = (p.type === 'gemini') ? urlGemini(p, model) : urlChat(p);
-    var req = { url: url, method: 'POST', headers: authHeaders(p), body: bodyChat(p, model, 'hi', 1) };
-    $task.fetch(req).then(function (r) {
-      var lat = now() - t0;
-      if (r.statusCode >= 200 && r.statusCode < 300) return cb(null, lat);
-      cb(errText(r.statusCode, r.body), lat);
-    }, function (e) { cb('连接失败: ' + ((e && e.error) || '未知'), now() - t0); });
+  }
+
+  /* ---------- 模型跟随上游 ---------- */
+  function isMediaModel(name) {
+    return /image|video|audio|tts|voice|speech|embedding|rerank/i.test(String(name || ''));
+  }
+
+  // 把上游返回的清单同步进池子：新模型自动启用，上游下线的自动停用（不删，保留历史统计）
+  function syncModels(st, pid, list, auto) {
+    var p = pOf(st, pid);
+    if (!p) return { added: 0, disabled: 0 };
+    var seen = {}, i, j;
+    list = list || [];
+    for (i = 0; i < list.length; i++) seen[String(list[i])] = 1;
+    var added = 0, disabled = 0;
+    for (i = 0; i < st.models.length; i++) {
+      var m = st.models[i];
+      if (m.pid !== pid) continue;
+      if (!seen[m.name]) {
+        if (m.auto && m.enabled) { m.enabled = false; disabled++; }
+        continue;
+      }
+      m.upstream = 1;
+    }
+    for (i = 0; i < list.length; i++) {
+      var name = String(list[i]);
+      var id = pid + '::' + name;
+      var exist = null;
+      for (j = 0; j < st.models.length; j++) if (st.models[j].id === id) { exist = st.models[j]; break; }
+      if (exist) { exist.upstream = 1; if (auto) exist.auto = 1; continue; }
+      st.models.push({
+        id: id, pid: pid, name: name, alias: '', enabled: !isMediaModel(name),
+        auto: auto ? 1 : 0, upstream: 1, ok: null, lat: 0, checkedAt: 0, err: '', cooldown: 0,
+        hits: 0, fails: 0, w: 1, p: 0, added: now()
+      });
+      added++;
+    }
+    return { added: added, disabled: disabled };
   }
 
   /* ---------- 记录探测结果 ---------- */
@@ -358,9 +542,15 @@ var MH = (function () {
       if (mid) st.usage.models[mid] = addU(st.usage.models[mid] || zero(), { p: p, c: c, t: t, n: 1 });
       st.usage.total = addU(st.usage.total || zero(), { p: p, c: c, t: t, n: 1 });
     }
-    // 调用流水（环形 500 条；聚合统计永久）
-    st.usage.calls.push({ t: now(), m: mid || '', tok: t, ms: extra.ms || 0, r: extra.retries || 0, ok: extra.ok === false ? 0 : 1 });
-    if (st.usage.calls.length > 500) st.usage.calls = st.usage.calls.slice(-500);
+    // 调用流水（环形 300 条；聚合统计永久保留）
+    st.usage.calls.push({
+      t: now(), m: mid || '', tok: t, ms: extra.ms || 0, r: extra.retries || 0,
+      ok: extra.ok === false ? 0 : 1,
+      pid: extra.pid || '', pname: extra.pname || '', model: extra.model || '',
+      slot: extra.slot === undefined ? -1 : extra.slot,
+      status: extra.status || 0, url: extra.url || '', key: extra.key || ''
+    });
+    if (st.usage.calls.length > MAXCALL) st.usage.calls = st.usage.calls.slice(-MAXCALL);
     return true;
   }
 
@@ -551,10 +741,20 @@ var MH = (function () {
         for (var i = 0; i < st.models.length; i++) {
           if (st.models[i].pid === p.id) { n++; if (st.models[i].enabled) en++; }
         }
+        var ks = keysOf(p), sts = keyStates(p), kslots = [];
+        for (var k = 0; k < ks.length; k++) {
+          var ks2 = sts[k] || {};
+          kslots.push({
+            i: k + 1, mask: mask(ks[k]),
+            ok: (ks2.ok === undefined ? null : ks2.ok),
+            fails: ks2.fails || 0, cooldown: ks2.cooldown || 0,
+            err: ks2.err || '', hits: ks2.hits || 0, last: ks2.last || 0
+          });
+        }
         return {
           id: p.id, name: p.name, type: p.type, base: p.base,
-          keyMask: mask(p.key), ok: p.ok, lastErr: p.lastErr || '',
-          models: n, enabled: en, lastSync: p.lastSync || 0
+          keyMask: mask(ks[0] || p.key), keyCount: ks.length, keys: kslots, rr: p.rr || 0,
+          ok: p.ok, lastErr: p.lastErr || '', models: n, enabled: en, lastSync: p.lastSync || 0
         };
       }),
       models: st.models.map(function (m) {
@@ -569,6 +769,7 @@ var MH = (function () {
       }),
       usage: usageStats(st),
       logs: st.logs || [],
+      requests: ((st.usage || {}).calls || []).slice(-200),
       now: t
     };
   }
@@ -637,12 +838,13 @@ var MH = (function () {
   }
 
   return {
-    KEY: KEY, now: now, dflt: dflt, load: load, save: save, log: log, uid: uid,
+    KEY: KEY, MH_VER_: (typeof MH_VER_ !== 'undefined' ? MH_VER_ : ''), KEY_AGNES_LIST: KEY_AGNES_LIST, now: now, dflt: dflt, load: load, save: save, reload: reload, log: log, uid: uid,
     mask: mask, trimBase: trimBase, pOf: pOf,
+    keysOf: keysOf, keyStates: keyStates, keyPick: keyPick, keyFail: keyFail, keyOk: keyOk,
     urlModels: urlModels, urlChat: urlChat, urlGemini: urlGemini,
     authHeaders: authHeaders, bodyChat: bodyChat, reqJson: reqJson, fromB64: fromB64,
     parseModels: parseModels, extractText: extractText, errText: errText,
-    discover: discover, probe: probe, applyProbe: applyProbe,
+    discover: discover, probe: probe, applyProbe: applyProbe, syncModels: syncModels, isMediaModel: isMediaModel,
     usageCopy: usageCopy, usageDaily: usageDaily, fmtT: fmtT,
     recordUsage: recordUsage, usageStats: usageStats, dayKey: dayKey,
     rank: rank, candidates: candidates, pick: pick, isStale: isStale,
@@ -792,6 +994,42 @@ function MH_PANEL() {
     return json(MH.view(st));
   }
 
+  if (action === 'requests') {
+    return json({ ok: true, requests: (st.usage || {}).calls || [] });
+  }
+
+  // 「全部跟随上游」：重新拉所有账号的模型清单
+  if (action === 'models.refresh' || action === 'follow.upstream') {
+    var ps = st.providers.slice(0, 4);
+    var ri = 0, addedT = 0, disabledT = 0, errs = [];
+    (function rnext() {
+      if (ri >= ps.length) {
+        MH.log(st, '[follow] 全部刷新完成：新增 ' + addedT + ' · 下线停用 ' + disabledT +
+          (errs.length ? ' · 失败 ' + errs.length : ''));
+        MH.save(st);
+        return json({ ok: !errs.length || addedT + disabledT >= 0, added: addedT, disabled: disabledT, errs: errs });
+      }
+      var pp = ps[ri++];
+      if (!MH.keysOf(pp).length) { errs.push(pp.name + ': 没有 Key'); return rnext(); }
+      MH.discover(pp, function (err, list) {
+        var s2 = MH.load();
+        var p2 = MH.pOf(s2, pp.id);
+        if (p2) { p2.lastSync = MH.now(); p2.ok = !err; p2.lastErr = err || ''; }
+        if (!err && list && list.length) {
+          var r2 = MH.syncModels(s2, pp.id, list, true);
+          addedT += r2.added; disabledT += r2.disabled;
+          MH.log(s2, '[follow] ' + p2.name + ' 上游 ' + list.length + ' 个 → 新增 ' + r2.added + ' · 下线 ' + r2.disabled);
+        } else if (err) {
+          errs.push(pp.name + ': ' + err);
+          MH.log(s2, '[follow] ' + pp.name + ' 同步失败: ' + err);
+        }
+        MH.save(s2);
+        rnext();
+      });
+    })();
+    return;
+  }
+
   if (action === 'log.clear') {
     st.logs = [];
     MH.save(st);
@@ -846,11 +1084,50 @@ function MH_PANEL() {
         MH.save(st2);
         return json({ ok: false, err: err });
       }
-      MH.log(st2, '[provider] ' + p4.name + ' 同步到 ' + list.length + ' 个模型');
+      // 跟随上游：新模型自动启用，上游下线的自动停用
+      var r = MH.syncModels(st2, params.id, list, true);
+      MH.log(st2, '[provider] ' + p4.name + ' 上游 ' + list.length + ' 个（+' + r.added + ' / -' + r.disabled + '）');
       MH.save(st2);
       var have = [];
       for (var i = 0; i < st2.models.length; i++) if (st2.models[i].pid === params.id) have.push(st2.models[i].name);
-      json({ ok: true, discovered: list, models: have });
+      json({ ok: true, discovered: list, models: have, added: r.added, disabled: r.disabled });
+    });
+  }
+
+  // 改一个提供商的账号密钥集合（逗号分隔）；reset=1 恢复内置 Agnes 三账号
+  if (action === 'provider.keys') {
+    var pk = MH.pOf(st, params.id);
+    if (!pk) return fail('提供商不存在');
+    if (bool(params.reset)) {
+      pk.keys = MH.KEY_AGNES_LIST ? MH.KEY_AGNES_LIST.slice() : (pk.keys || []);
+      pk.key = pk.keys[0] || pk.key;
+      pk.keySetVer = 3;
+    } else {
+      var raw = String(params.keys || '');
+      var nk = raw.split(/[,，\s]+/).map(function (x) { return String(x || '').trim(); })
+        .filter(function (x, i2, a2) { return x && a2.indexOf(x) === i2; });
+      if (!nk.length) return fail('Key 不能为空');
+      pk.keys = nk;
+      pk.key = nk[0];
+      pk.keyStates = [];
+      pk.rr = 0;
+    }
+    MH.keyStates(pk);
+    MH.log(st, '[provider] ' + pk.name + ' 账号数 → ' + MH.keysOf(pk).length);
+    MH.save(st);
+    var s2k = MH.load();
+    var p2k = MH.pOf(s2k, pk.id);
+    return MH.discover(p2k, function (err, list) {
+      var s3k = MH.load();
+      var p3k = MH.pOf(s3k, pk.id);
+      if (p3k) { p3k.lastSync = MH.now(); p3k.ok = !err; p3k.lastErr = err || ''; }
+      if (!err && list && list.length) {
+        MH.syncModels(s3k, pk.id, list, true);
+        MH.save(s3k);
+        return json({ ok: true, keyCount: MH.keysOf(p3k).length, discovered: list.length });
+      }
+      MH.save(s3k);
+      return json({ ok: true, keyCount: MH.keysOf(p3k).length, err: err || '' });
     });
   }
 
@@ -917,7 +1194,7 @@ function MH_PANEL() {
 
   /* ---------------- 配置 ---------------- */
   if (action === 'cfg.set') {
-    var allow = ['strategy', 'staleMin', 'checkMin', 'gwToken', 'timeoutMs', 'overrideModel', 'slidingCheck', 'checkMode', 'autoRetry', 'retryMaxMin', 'retryBaseMs'];
+    var allow = ['strategy', 'staleMin', 'checkMin', 'gwToken', 'timeoutMs', 'overrideModel', 'slidingCheck', 'checkMode', 'autoRetry', 'retryMaxMin', 'retryBaseMs', 'followUpstream'];
     for (var i = 0; i < allow.length; i++) {
       var k = allow[i];
       if (params[k] !== undefined) st.cfg[k] = params[k];
@@ -925,6 +1202,7 @@ function MH_PANEL() {
     st.cfg.overrideModel = bool(st.cfg.overrideModel);
     st.cfg.slidingCheck = bool(st.cfg.slidingCheck);
     st.cfg.autoRetry = bool(st.cfg.autoRetry);
+    st.cfg.followUpstream = bool(st.cfg.followUpstream);
     st.cfg.retryMaxMin = Math.max(1, Math.min(60, parseFloat(st.cfg.retryMaxMin) || 10));
     st.cfg.retryBaseMs = Math.max(300, parseInt(st.cfg.retryBaseMs) || 1500);
     st.cfg.staleMin = Math.max(1, parseInt(st.cfg.staleMin) || 5);
@@ -1042,21 +1320,59 @@ function MH_GW() {
     });
   }
 
-  /* ---------------- 模型清单 ---------------- */
-  if (path === '/models' && method === 'GET') {
-    var data = [];
-    var seen = {};
-    for (var i = 0; i < st.models.length; i++) {
-      var m = st.models[i];
+  /* ---------------- 模型清单 ----------------
+   * 跟随上游：清单过期时先现场拉一次上游（最多 12 秒），再把最新池子返回。
+   * 客户端（ChatBox / OpenCat 等）点「拉取模型」就能拿到上游当前全部模型。 */
+  var modelListServed = false;
+  function replyModels() {
+    if (modelListServed) return;
+    modelListServed = true;
+    var s3 = MH.load();
+    var data = [], seen = {};
+    for (var i = 0; i < s3.models.length; i++) {
+      var m = s3.models[i];
       if (!m.enabled) continue;
-      if (!MH.pOf(st, m.pid)) continue;
+      if (!MH.pOf(s3, m.pid)) continue;
       var id = MH.publicName(m);
       if (seen[id]) continue;
       seen[id] = 1;
-      var p = MH.pOf(st, m.pid);
+      var p = MH.pOf(s3, m.pid);
       data.push({ id: id, object: 'model', created: 0, owned_by: p ? p.name : 'modelhub' });
     }
     return json({ object: 'list', data: data });
+  }
+
+  function refreshModels(st0, cb) {
+    var ps = st0.providers.slice(0, 4);
+    var i = 0;
+    (function next() {
+      if (i >= ps.length) return cb();
+      var p = ps[i++];
+      MH.discover(p, function (err, list) {
+        var s2 = MH.load();
+        var p2 = MH.pOf(s2, p.id);
+        if (p2) { p2.lastSync = MH.now(); p2.ok = !err; p2.lastErr = err || ''; }
+        if (!err && list && list.length) MH.syncModels(s2, p.id, list, true);
+        MH.save(s2);
+        next();
+      });
+    })();
+  }
+
+  if (path === '/models' && method === 'GET') {
+    var staleMs = (st.cfg.staleMin || 5) * 60000;
+    var needFresh = false;
+    for (var fi = 0; fi < st.providers.length; fi++) {
+      var pp = st.providers[fi];
+      if (!MH.keysOf(pp).length) continue;
+      if (!pp.lastSync || (MH.now() - pp.lastSync) > staleMs) { needFresh = true; break; }
+    }
+    if (needFresh && st.cfg.followUpstream !== false) {
+      var to = setTimeout(function () { replyModels(); }, 12000);
+      refreshModels(st, function () { clearTimeout(to); replyModels(); });
+      return;
+    }
+    return replyModels();
   }
 
   /* ---------------- 路由核心 ---------------- */
@@ -1114,52 +1430,93 @@ function MH_GW() {
       wait(backoff + Math.floor(Math.random() * 300)).then(run);
     }
 
-    function fetchUp(p0, up, pick, outModel, t1) {
-      var pDone = false;
-      $task.fetch({ url: up.url, method: 'POST', headers: MH.authHeaders(p0), body: up.body }).then(function (r) {
-        if (pDone) return; pDone = true;
-        var lat = MH.now() - t1;
-        var st2 = MH.load();
-        var m2 = findModel(st2, pick.id);
-        if (r.statusCode < 200 || r.statusCode >= 300) {
-          if (m2) MH.applyProbe(st2, m2, 'HTTP ' + r.statusCode, lat);
-          m2.cooldown = MH.now() + Math.min(15000, baseMs * Math.pow(2, Math.min(3, Math.max(0, (m2.fails || 1) - 1))));
-          tried[pick.id] = (tried[pick.id] || 0) + 1;
-          MH.log(st2, '[gw] ' + p0.name + '/' + pick.name + ' HTTP ' + r.statusCode + ' → 自动重试（第 ' + attempts + ' 次，错误不返回 App）');
-          bump(st2, m2); MH.save(st2);
-          scheduleNext();
-        } else {
-          var payload = toOpenAI(p0, r.body, outModel, pick.name);
-          if (!payload) {
-            if (m2) MH.applyProbe(st2, m2, '上游返回无法解析', lat);
-          m2.cooldown = MH.now() + Math.min(15000, baseMs * Math.pow(2, Math.min(3, Math.max(0, (m2.fails || 1) - 1))));
-            tried[pick.id] = (tried[pick.id] || 0) + 1;
-            MH.log(st2, '[gw] ' + p0.name + '/' + pick.name + ' 返回无法解析 → 自动重试');
+    /* 上游请求：同一模型先在本账号，账号级失败（401/403/429）立刻换下一个账号
+     * —— 即「多账号轮巡」，对上游模型名保持不变，客户端完全无感 */
+    function fetchUp(p0, pick, outModel, t0) {
+      var ks = MH.keysOf(p0);
+      var skip = [];
+      var settled = false;
+      attempt();
+      function attempt() {
+        if (settled) return;
+        var idx = MH.keyPick(p0, skip);
+        if (idx < 0) { settled = true; return failPick('没有可用账号（Key）'); }
+        skip.push(idx);
+        var key = ks[idx];
+        var up = buildUpstream(p0, pick, reqObj, pick.name);
+        if (up.err) { settled = true; return failPick('请求体无效'); }
+        var t1 = MH.now();
+        $task.fetch({ url: up.url, method: 'POST', headers: MH.authHeaders(p0, idx), body: up.body })
+          .then(function (r) {
+            if (settled) return;
+            var lat = MH.now() - t1;
+            var st2 = MH.load();
+            var m2 = findModel(st2, pick.id);
+            if (r.statusCode < 200 || r.statusCode >= 300) {
+              MH.keyFail(p0, idx, r.statusCode, MH.errText(r.statusCode, r.body));
+              // 账号级错误 → 立刻换账号，同模型原样重发（模型名不变）
+              if ((r.statusCode === 401 || r.statusCode === 403 || r.statusCode === 429) && skip.length < ks.length) {
+                MH.log(st2, '[gw] ' + p0.name + ' 账号' + (idx + 1) + ' HTTP ' + r.statusCode + ' → 换账号重试（模型 ' + pick.name + ' 不变）');
+                MH.save(st2);
+                return attempt();
+              }
+              // 所有账号都不行 / 服务端本身挂了 → 记模型失败，走换模型 + 退避
+              if (m2) MH.applyProbe(st2, m2, 'HTTP ' + r.statusCode, lat);
+              m2.cooldown = MH.now() + Math.min(15000, baseMs * Math.pow(2, Math.min(3, Math.max(0, (m2.fails || 1) - 1))));
+              tried[pick.id] = (tried[pick.id] || 0) + 1;
+              MH.recordUsage(st2, pick.id, {}, { ms: MH.now() - t0, retries: Math.max(0, attempts - 1), ok: false,
+                pid: p0.id, pname: p0.name, model: pick.name, slot: idx, status: r.statusCode, url: up.url, key: MH.mask(key) });
+              MH.log(st2, '[gw] ' + p0.name + '/' + pick.name + ' HTTP ' + r.statusCode + '（账号 ' + (idx + 1) + '/' + ks.length + '）→ 自动重试');
+              bump(st2, m2); MH.save(st2);
+              settled = true;
+              scheduleNext();
+              return;
+            }
+            var payload = toOpenAI(p0, r.body, outModel, pick.name);
+            if (!payload) {
+              if (m2) MH.applyProbe(st2, m2, '上游返回无法解析', lat);
+              tried[pick.id] = (tried[pick.id] || 0) + 1;
+              MH.log(st2, '[gw] ' + p0.name + '/' + pick.name + ' 返回无法解析 → 自动重试');
+              bump(st2, m2); MH.save(st2);
+              settled = true;
+              scheduleNext();
+              return;
+            }
+            st2 = MH.load(); m2 = findModel(st2, pick.id);
+            var usage = payload.usage || {};
+            MH.recordUsage(st2, pick.id, usage, { ms: MH.now() - t0, retries: Math.max(0, attempts - 1), ok: true,
+              pid: p0.id, pname: p0.name, model: pick.name, slot: idx, status: 200, url: up.url, key: MH.mask(key) });
+            if (m2) { m2.ok = true; m2.err = ''; m2.fails = 0; m2.cooldown = 0; m2.lat = lat; m2.checkedAt = MH.now(); }
+            MH.log(st2, '[gw] → ' + p0.name + '/' + pick.name + ' ' + lat + 'ms · ' + (usage.total_tokens || 0) + 'tk · 账号' + (idx + 1) +
+              ((attempts - 1) > 0 ? ' · 自动重试 ' + (attempts - 1) + ' 次后成功' : ''));
             bump(st2, m2); MH.save(st2);
+            settled = true;
+            if (reqObj.stream) sse(payload, outModel); else json(payload);
+          }, function (e) {
+            if (settled) return;
+            var st3 = MH.load();
+            var m3 = findModel(st3, pick.id);
+            var msg = (e && e.error) || '网络错误';
+            MH.keyFail(p0, idx, 0, msg);
+            if (m3) MH.applyProbe(st3, m3, msg, MH.now() - t1);
+            tried[pick.id] = (tried[pick.id] || 0) + 1;
+            MH.recordUsage(st3, pick.id, {}, { ms: MH.now() - t0, retries: Math.max(0, attempts - 1), ok: false,
+              pid: p0.id, pname: p0.name, model: pick.name, slot: idx, status: 0, url: '', key: MH.mask(key) });
+            MH.log(st3, '[gw] ' + p0.name + '/' + pick.name + ' 异常 ' + msg + ' → 自动重试');
+            bump(st3, m3); MH.save(st3);
+            settled = true;
             scheduleNext();
-            return;
-          }
-          st2 = MH.load(); m2 = findModel(st2, pick.id);
-          var usage = payload.usage || {};
-          MH.recordUsage(st2, pick.id, usage, { ms: MH.now() - t0, retries: Math.max(0, attempts - 1), ok: true });
-          if (m2) { m2.ok = true; m2.err = ''; m2.fails = 0; m2.cooldown = 0; m2.lat = lat; m2.checkedAt = MH.now(); }
-          MH.log(st2, '[gw] → ' + p0.name + '/' + pick.name + ' ' + lat + 'ms · ' + (usage.total_tokens || 0) + 'tk' +
-            ((attempts - 1) > 0 ? ' · 自动重试 ' + (attempts - 1) + ' 次后成功' : ''));
-          bump(st2, m2); MH.save(st2);
-          if (reqObj.stream) sse(payload, outModel); else json(payload);
-        }
-      }, function (e) {
-        if (pDone) return; pDone = true;
-        var st3 = MH.load();
-        var m3 = findModel(st3, pick.id);
-        var msg = (e && e.error) || '网络错误';
-        if (m3) MH.applyProbe(st3, m3, msg, MH.now() - t1);
-          m3.cooldown = MH.now() + Math.min(15000, baseMs * Math.pow(2, Math.min(3, Math.max(0, (m3.fails || 1) - 1))));
-        tried[pick.id] = (tried[pick.id] || 0) + 1;
-        MH.log(st3, '[gw] ' + p0.name + '/' + pick.name + ' 异常 ' + msg + ' → 自动重试');
-        bump(st3, m3); MH.save(st3);
+          });
+      }
+      function failPick(reason) {
+        // 这个模型彻底不可用 → 记一笔，去试下一个模型
+        var st4 = MH.load();
+        MH.recordUsage(st4, pick.id, {}, { ms: MH.now() - t0, retries: Math.max(0, attempts - 1), ok: false,
+          pid: p0.id, pname: p0.name, model: pick.name, slot: -1, status: 0, url: '', key: '' });
+        MH.log(st4, '[gw] ' + p0.name + '/' + pick.name + ' ' + reason + ' → 自动重试');
+        MH.save(st4);
         scheduleNext();
-      });
+      }
     }
 
     function run() {
@@ -1186,9 +1543,7 @@ function MH_GW() {
       var p0 = MH.pOf(s2, pick.pid);
       // overrideModel（默认开）：响应里一律显示真实模型名；客户端填的随便名不外泄
       var outModel = s2.cfg.overrideModel === false ? (want || MH.publicName(pick)) : MH.publicName(pick);
-      var up = buildUpstream(p0, pick, reqObj, pick.name);
-      if (up.err) { giveUp('请求体无效'); return; }
-      fetchUp(p0, up, pick, outModel, MH.now());
+      fetchUp(p0, pick, outModel, t0);
     }
 
     run();
@@ -1396,7 +1751,7 @@ function MH_ROUTER() {
     if (!mm.enabled) continue;
     if (mm.cooldown && mm.cooldown > t) continue;
     var pp0 = MH.pOf(st, mm.pid);
-    if (!pp0 || pp0.type !== 'openai' || !pp0.key) continue;
+    if (!pp0 || pp0.type !== 'openai' || !MH.keysOf(pp0).length) continue;
     pool.push(mm);
   }
 
@@ -1421,6 +1776,11 @@ function MH_ROUTER() {
   var m = MH.rank(st, chosen)[0];
   var p = MH.pOf(st, m.pid);
   var base = MH.trimBase(p.base);
+  /* 账号轮巡：每个请求换下一个可用账号（401/403/429 冷却中的自动跳过）；
+     三个账号同一家，模型名保持不变 */
+  var ks = MH.keysOf(p);
+  var slot = ks.length ? MH.keyPick(p) : -1;
+  var key = (slot >= 0 && ks[slot]) ? ks[slot] : p.key;
 
   // ---- 目标地址 ----
   var tail = path.replace(/^\/v1/, '');
@@ -1439,11 +1799,11 @@ function MH_ROUTER() {
       lk === 'content-length' || lk === 'connection') continue;
     h[k] = src[k];
   }
-  h['Authorization'] = 'Bearer ' + p.key;
+  h['Authorization'] = 'Bearer ' + key;
   // 少数网关要 x-api-key
   if (p.headerStyle === 'x-api-key') {
     delete h['Authorization'];
-    h['x-api-key'] = p.key;
+    h['x-api-key'] = key;
   }
 
   // ---- body：尽量把 model 换成真实名（QX 若不支持改 body 会忽略，不影响转发） ----
@@ -1492,65 +1852,100 @@ function MH_MODELS() {
 function MH_CRON() {
   function done() { try { $done(); } catch (e) { } }
 
-  var st = MH.load();
-  var mode = st.cfg.checkMode || 'ping';
-
-  var list = [];
-  for (var i = 0; i < st.models.length; i++) {
-    var m = st.models[i];
-    if (!m.enabled) continue;
-    if (!MH.pOf(st, m.pid)) continue;
-    list.push({ id: m.id, pid: m.pid, name: m.name });
-  }
-
-  if (!list.length) {
-    MH.log(st, '[cron] 没有已启用的模型，跳过');
-    MH.save(st);
-    return done();
-  }
-
-  var results = {};
-  var idx = 0, running = 0, doneN = 0;
-  var LIMIT = 4;
-  var before = MH.stats(st);
-
-  function finish() {
-    var s2 = MH.load();
-    for (var j = 0; j < s2.models.length; j++) {
-      var mm = s2.models[j];
-      var r = results[mm.id];
-      if (!r) continue;
-      MH.applyProbe(s2, mm, r.err, r.lat);
+  /* 1) 先「跟随上游」刷新模型清单（上游新增/下线的模型自动同步），再逐个探活 */
+  var st0 = MH.load();
+  var staleMs = (st0.cfg.staleMin || 5) * 60000;
+  var todo = [];
+  if (st0.cfg.followUpstream !== false) {
+    for (var i = 0; i < st0.providers.length && todo.length < 4; i++) {
+      var p = st0.providers[i];
+      if (!MH.keysOf(p).length) continue;
+      if (!p.lastSync || (MH.now() - p.lastSync) > staleMs) todo.push(p.id);
     }
-    var after = MH.stats(s2);
-    MH.log(s2, '[cron] ' + list.length + ' 个模型探活完成，' + after.healthy + ' 可用');
-
-    // 全部挂掉才通知，避免打扰
-    if (after.healthy === 0 && before.healthy > 0) {
-      try { $notify('ModelHub', '所有模型都不可用', '请打开面板检查 Key 或网络'); } catch (e) { }
-    }
-    MH.save(s2);
-    done();
   }
+  if (!todo.length) return probeAll();
 
-  function next() {
-    if (doneN >= list.length) return finish();
-    if (running >= LIMIT || idx >= list.length) return;
-    var task = list[idx++];
-    running++;
-    (function (task) {
-      var p = MH.pOf(st, task.pid);
-      if (!p) { results[task.id] = { err: '提供商已删除', lat: 0 }; running--; doneN++; return next(); }
-      MH.probe(p, task.name, mode, function (err, lat) {
-        results[task.id] = { err: err || '', lat: lat || 0 };
-        running--; doneN++;
-        next();
-      });
-    })(task);
+  var k = 0;
+  (function nextSync() {
+    if (k >= todo.length) return probeAll();
+    var pid = todo[k++];
+    var s1 = MH.load();
+    var p1 = MH.pOf(s1, pid);
+    if (!p1) return nextSync();
+    MH.discover(p1, function (err, list) {
+      var s2 = MH.load();
+      var p2 = MH.pOf(s2, pid);
+      if (p2) { p2.lastSync = MH.now(); p2.ok = !err; p2.lastErr = err || ''; }
+      if (!err && list && list.length) {
+        var r = MH.syncModels(s2, pid, list, true);
+        if (r.added || r.disabled) {
+          MH.log(s2, '[cron] ' + p2.name + ' 模型跟随上游：新增 ' + r.added + ' · 下线停用 ' + r.disabled);
+        } else {
+          MH.log(s2, '[cron] ' + p2.name + ' 上游清单已同步（' + list.length + ' 个，无变化）');
+        }
+      } else if (err) {
+        MH.log(s2, '[cron] ' + p2.name + ' 上游清单同步失败: ' + err);
+      }
+      MH.save(s2);
+      nextSync();
+    });
+  })();
+
+  /* 2) 探活：把每个已启用模型的延迟/成败写进 $prefs，供网关零网络秒选 */
+  function probeAll() {
+    var st = MH.load();
+    var mode = st.cfg.checkMode || 'ping';
+    var list = [];
+    for (var q = 0; q < st.models.length; q++) {
+      var m2 = st.models[q];
+      if (!m2.enabled) continue;
+      if (!MH.pOf(st, m2.pid)) continue;
+      list.push({ id: m2.id, pid: m2.pid, name: m2.name });
+    }
+    if (!list.length) {
+      MH.log(st, '[cron] 没有已启用的模型，跳过探活');
+      MH.save(st);
+      return done();
+    }
+    var results = {};
+    var idx = 0, running = 0, doneN = 0;
+    var LIMIT = 4;
+    var before = MH.stats(st);
+    function finish() {
+      var s2 = MH.load();
+      for (var j = 0; j < s2.models.length; j++) {
+        var mm = s2.models[j];
+        var r = results[mm.id];
+        if (!r) continue;
+        MH.applyProbe(s2, mm, r.err, r.lat);
+      }
+      var after = MH.stats(s2);
+      MH.log(s2, '[cron] ' + list.length + ' 个模型探活完成，' + after.healthy + ' 可用');
+      // 全部挂掉才通知，避免打扰
+      if (after.healthy === 0 && before.healthy > 0) {
+        try { $notify('ModelHub', '所有模型都不可用', '请打开面板检查账号或网络'); } catch (e) { }
+      }
+      MH.save(s2);
+      done();
+    }
+    function next() {
+      if (doneN >= list.length) return finish();
+      if (running >= LIMIT || idx >= list.length) return;
+      var task = list[idx++];
+      running++;
+      (function (task) {
+        var p = MH.pOf(st, task.pid);
+        if (!p) { results[task.id] = { err: '提供商已删除', lat: 0 }; running--; doneN++; return next(); }
+        MH.probe(p, task.name, mode, function (err, lat) {
+          results[task.id] = { err: err || '', lat: lat || 0 };
+          running--; doneN++;
+          next();
+        });
+      })(task);
+      next();
+    }
     next();
   }
-
-  next();
 }
 
 // ===== 分发：面板 / 网关 / 定时任务 共用一个文件 =====
