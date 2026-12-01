@@ -33,7 +33,7 @@ function MH_ROUTER() {
     if (!mm.enabled) continue;
     if (mm.cooldown && mm.cooldown > t) continue;
     var pp0 = MH.pOf(st, mm.pid);
-    if (!pp0 || pp0.type !== 'openai' || !pp0.key) continue;
+    if (!pp0 || pp0.type !== 'openai' || !MH.keysOf(pp0).length) continue;
     pool.push(mm);
   }
 
@@ -58,6 +58,11 @@ function MH_ROUTER() {
   var m = MH.rank(st, chosen)[0];
   var p = MH.pOf(st, m.pid);
   var base = MH.trimBase(p.base);
+  /* 账号轮巡：每个请求换下一个可用账号（401/403/429 冷却中的自动跳过）；
+     三个账号同一家，模型名保持不变 */
+  var ks = MH.keysOf(p);
+  var slot = ks.length ? MH.keyPick(p) : -1;
+  var key = (slot >= 0 && ks[slot]) ? ks[slot] : p.key;
 
   // ---- 目标地址 ----
   var tail = path.replace(/^\/v1/, '');
@@ -76,11 +81,11 @@ function MH_ROUTER() {
       lk === 'content-length' || lk === 'connection') continue;
     h[k] = src[k];
   }
-  h['Authorization'] = 'Bearer ' + p.key;
+  h['Authorization'] = 'Bearer ' + key;
   // 少数网关要 x-api-key
   if (p.headerStyle === 'x-api-key') {
     delete h['Authorization'];
-    h['x-api-key'] = p.key;
+    h['x-api-key'] = key;
   }
 
   // ---- body：尽量把 model 换成真实名（QX 若不支持改 body 会忽略，不影响转发） ----

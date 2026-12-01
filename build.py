@@ -7,7 +7,7 @@ SRC = os.path.join(ROOT, 'src')
 OUT = os.path.join(ROOT, 'out')
 os.makedirs(OUT, exist_ok=True)
 
-VER = '1.2.4'
+VER = '1.2.5'
 
 def rd(n):
     with open(os.path.join(SRC, n), encoding='utf-8') as f:
@@ -78,5 +78,21 @@ w('modelhub-panel.js', panel_only)
 w('modelhub-gw.js', gw_only)
 w('modelhub-cron.js', cron_only)
 w('modelhub-usage.js', usage_only)
+w('modelhub-v125.js', combined)
 w('modelhub-v124.js', combined)
 print('OK  v' + VER)
+
+# 同步一份到仓库根目录：QX 的 [http_backend] / [rewrite_local] / [task_local] 直接引用裸文件名
+ROOTS = {
+    'modelhub.js': combined,
+    'modelhub-v125.js': combined,
+    'modelhub-v124.js': combined,
+    'modelhub-panel.js': panel_only,
+    'modelhub-gw.js': gw_only,
+    'modelhub-cron.js': cron_only,
+    'modelhub-usage.js': usage_only,
+}
+for fn, content in ROOTS.items():
+    with open(os.path.join(ROOT, fn), 'w', encoding='utf-8') as f:
+        f.write(content)
+print('root copies written: %d' % len(ROOTS))

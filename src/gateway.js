@@ -50,21 +50,59 @@ function MH_GW() {
     });
   }
 
-  /* ---------------- 模型清单 ---------------- */
-  if (path === '/models' && method === 'GET') {
-    var data = [];
-    var seen = {};
-    for (var i = 0; i < st.models.length; i++) {
-      var m = st.models[i];
+  /* ---------------- 模型清单 ----------------
+   * 跟随上游：清单过期时先现场拉一次上游（最多 12 秒），再把最新池子返回。
+   * 客户端（ChatBox / OpenCat 等）点「拉取模型」就能拿到上游当前全部模型。 */
+  var modelListServed = false;
+  function replyModels() {
+    if (modelListServed) return;
+    modelListServed = true;
+    var s3 = MH.load();
+    var data = [], seen = {};
+    for (var i = 0; i < s3.models.length; i++) {
+      var m = s3.models[i];
       if (!m.enabled) continue;
-      if (!MH.pOf(st, m.pid)) continue;
+      if (!MH.pOf(s3, m.pid)) continue;
       var id = MH.publicName(m);
       if (seen[id]) continue;
       seen[id] = 1;
-      var p = MH.pOf(st, m.pid);
+      var p = MH.pOf(s3, m.pid);
       data.push({ id: id, object: 'model', created: 0, owned_by: p ? p.name : 'modelhub' });
     }
     return json({ object: 'list', data: data });
+  }
+
+  function refreshModels(st0, cb) {
+    var ps = st0.providers.slice(0, 4);
+    var i = 0;
+    (function next() {
+      if (i >= ps.length) return cb();
+      var p = ps[i++];
+      MH.discover(p, function (err, list) {
+        var s2 = MH.load();
+        var p2 = MH.pOf(s2, p.id);
+        if (p2) { p2.lastSync = MH.now(); p2.ok = !err; p2.lastErr = err || ''; }
+        if (!err && list && list.length) MH.syncModels(s2, p.id, list, true);
+        MH.save(s2);
+        next();
+      });
+    })();
+  }
+
+  if (path === '/models' && method === 'GET') {
+    var staleMs = (st.cfg.staleMin || 5) * 60000;
+    var needFresh = false;
+    for (var fi = 0; fi < st.providers.length; fi++) {
+      var pp = st.providers[fi];
+      if (!MH.keysOf(pp).length) continue;
+      if (!pp.lastSync || (MH.now() - pp.lastSync) > staleMs) { needFresh = true; break; }
+    }
+    if (needFresh && st.cfg.followUpstream !== false) {
+      var to = setTimeout(function () { replyModels(); }, 12000);
+      refreshModels(st, function () { clearTimeout(to); replyModels(); });
+      return;
+    }
+    return replyModels();
   }
 
   /* ---------------- 路由核心 ---------------- */
@@ -122,52 +160,93 @@ function MH_GW() {
       wait(backoff + Math.floor(Math.random() * 300)).then(run);
     }
 
-    function fetchUp(p0, up, pick, outModel, t1) {
-      var pDone = false;
-      $task.fetch({ url: up.url, method: 'POST', headers: MH.authHeaders(p0), body: up.body }).then(function (r) {
-        if (pDone) return; pDone = true;
-        var lat = MH.now() - t1;
-        var st2 = MH.load();
-        var m2 = findModel(st2, pick.id);
-        if (r.statusCode < 200 || r.statusCode >= 300) {
-          if (m2) MH.applyProbe(st2, m2, 'HTTP ' + r.statusCode, lat);
-          m2.cooldown = MH.now() + Math.min(15000, baseMs * Math.pow(2, Math.min(3, Math.max(0, (m2.fails || 1) - 1))));
-          tried[pick.id] = (tried[pick.id] || 0) + 1;
-          MH.log(st2, '[gw] ' + p0.name + '/' + pick.name + ' HTTP ' + r.statusCode + ' → 自动重试（第 ' + attempts + ' 次，错误不返回 App）');
-          bump(st2, m2); MH.save(st2);
-          scheduleNext();
-        } else {
-          var payload = toOpenAI(p0, r.body, outModel, pick.name);
-          if (!payload) {
-            if (m2) MH.applyProbe(st2, m2, '上游返回无法解析', lat);
-          m2.cooldown = MH.now() + Math.min(15000, baseMs * Math.pow(2, Math.min(3, Math.max(0, (m2.fails || 1) - 1))));
-            tried[pick.id] = (tried[pick.id] || 0) + 1;
-            MH.log(st2, '[gw] ' + p0.name + '/' + pick.name + ' 返回无法解析 → 自动重试');
+    /* 上游请求：同一模型先在本账号，账号级失败（401/403/429）立刻换下一个账号
+     * —— 即「多账号轮巡」，对上游模型名保持不变，客户端完全无感 */
+    function fetchUp(p0, pick, outModel, t0) {
+      var ks = MH.keysOf(p0);
+      var skip = [];
+      var settled = false;
+      attempt();
+      function attempt() {
+        if (settled) return;
+        var idx = MH.keyPick(p0, skip);
+        if (idx < 0) { settled = true; return failPick('没有可用账号（Key）'); }
+        skip.push(idx);
+        var key = ks[idx];
+        var up = buildUpstream(p0, pick, reqObj, pick.name);
+        if (up.err) { settled = true; return failPick('请求体无效'); }
+        var t1 = MH.now();
+        $task.fetch({ url: up.url, method: 'POST', headers: MH.authHeaders(p0, idx), body: up.body })
+          .then(function (r) {
+            if (settled) return;
+            var lat = MH.now() - t1;
+            var st2 = MH.load();
+            var m2 = findModel(st2, pick.id);
+            if (r.statusCode < 200 || r.statusCode >= 300) {
+              MH.keyFail(p0, idx, r.statusCode, MH.errText(r.statusCode, r.body));
+              // 账号级错误 → 立刻换账号，同模型原样重发（模型名不变）
+              if ((r.statusCode === 401 || r.statusCode === 403 || r.statusCode === 429) && skip.length < ks.length) {
+                MH.log(st2, '[gw] ' + p0.name + ' 账号' + (idx + 1) + ' HTTP ' + r.statusCode + ' → 换账号重试（模型 ' + pick.name + ' 不变）');
+                MH.save(st2);
+                return attempt();
+              }
+              // 所有账号都不行 / 服务端本身挂了 → 记模型失败，走换模型 + 退避
+              if (m2) MH.applyProbe(st2, m2, 'HTTP ' + r.statusCode, lat);
+              m2.cooldown = MH.now() + Math.min(15000, baseMs * Math.pow(2, Math.min(3, Math.max(0, (m2.fails || 1) - 1))));
+              tried[pick.id] = (tried[pick.id] || 0) + 1;
+              MH.recordUsage(st2, pick.id, {}, { ms: MH.now() - t0, retries: Math.max(0, attempts - 1), ok: false,
+                pid: p0.id, pname: p0.name, model: pick.name, slot: idx, status: r.statusCode, url: up.url, key: MH.mask(key) });
+              MH.log(st2, '[gw] ' + p0.name + '/' + pick.name + ' HTTP ' + r.statusCode + '（账号 ' + (idx + 1) + '/' + ks.length + '）→ 自动重试');
+              bump(st2, m2); MH.save(st2);
+              settled = true;
+              scheduleNext();
+              return;
+            }
+            var payload = toOpenAI(p0, r.body, outModel, pick.name);
+            if (!payload) {
+              if (m2) MH.applyProbe(st2, m2, '上游返回无法解析', lat);
+              tried[pick.id] = (tried[pick.id] || 0) + 1;
+              MH.log(st2, '[gw] ' + p0.name + '/' + pick.name + ' 返回无法解析 → 自动重试');
+              bump(st2, m2); MH.save(st2);
+              settled = true;
+              scheduleNext();
+              return;
+            }
+            st2 = MH.load(); m2 = findModel(st2, pick.id);
+            var usage = payload.usage || {};
+            MH.recordUsage(st2, pick.id, usage, { ms: MH.now() - t0, retries: Math.max(0, attempts - 1), ok: true,
+              pid: p0.id, pname: p0.name, model: pick.name, slot: idx, status: 200, url: up.url, key: MH.mask(key) });
+            if (m2) { m2.ok = true; m2.err = ''; m2.fails = 0; m2.cooldown = 0; m2.lat = lat; m2.checkedAt = MH.now(); }
+            MH.log(st2, '[gw] → ' + p0.name + '/' + pick.name + ' ' + lat + 'ms · ' + (usage.total_tokens || 0) + 'tk · 账号' + (idx + 1) +
+              ((attempts - 1) > 0 ? ' · 自动重试 ' + (attempts - 1) + ' 次后成功' : ''));
             bump(st2, m2); MH.save(st2);
+            settled = true;
+            if (reqObj.stream) sse(payload, outModel); else json(payload);
+          }, function (e) {
+            if (settled) return;
+            var st3 = MH.load();
+            var m3 = findModel(st3, pick.id);
+            var msg = (e && e.error) || '网络错误';
+            MH.keyFail(p0, idx, 0, msg);
+            if (m3) MH.applyProbe(st3, m3, msg, MH.now() - t1);
+            tried[pick.id] = (tried[pick.id] || 0) + 1;
+            MH.recordUsage(st3, pick.id, {}, { ms: MH.now() - t0, retries: Math.max(0, attempts - 1), ok: false,
+              pid: p0.id, pname: p0.name, model: pick.name, slot: idx, status: 0, url: '', key: MH.mask(key) });
+            MH.log(st3, '[gw] ' + p0.name + '/' + pick.name + ' 异常 ' + msg + ' → 自动重试');
+            bump(st3, m3); MH.save(st3);
+            settled = true;
             scheduleNext();
-            return;
-          }
-          st2 = MH.load(); m2 = findModel(st2, pick.id);
-          var usage = payload.usage || {};
-          MH.recordUsage(st2, pick.id, usage, { ms: MH.now() - t0, retries: Math.max(0, attempts - 1), ok: true });
-          if (m2) { m2.ok = true; m2.err = ''; m2.fails = 0; m2.cooldown = 0; m2.lat = lat; m2.checkedAt = MH.now(); }
-          MH.log(st2, '[gw] → ' + p0.name + '/' + pick.name + ' ' + lat + 'ms · ' + (usage.total_tokens || 0) + 'tk' +
-            ((attempts - 1) > 0 ? ' · 自动重试 ' + (attempts - 1) + ' 次后成功' : ''));
-          bump(st2, m2); MH.save(st2);
-          if (reqObj.stream) sse(payload, outModel); else json(payload);
-        }
-      }, function (e) {
-        if (pDone) return; pDone = true;
-        var st3 = MH.load();
-        var m3 = findModel(st3, pick.id);
-        var msg = (e && e.error) || '网络错误';
-        if (m3) MH.applyProbe(st3, m3, msg, MH.now() - t1);
-          m3.cooldown = MH.now() + Math.min(15000, baseMs * Math.pow(2, Math.min(3, Math.max(0, (m3.fails || 1) - 1))));
-        tried[pick.id] = (tried[pick.id] || 0) + 1;
-        MH.log(st3, '[gw] ' + p0.name + '/' + pick.name + ' 异常 ' + msg + ' → 自动重试');
-        bump(st3, m3); MH.save(st3);
+          });
+      }
+      function failPick(reason) {
+        // 这个模型彻底不可用 → 记一笔，去试下一个模型
+        var st4 = MH.load();
+        MH.recordUsage(st4, pick.id, {}, { ms: MH.now() - t0, retries: Math.max(0, attempts - 1), ok: false,
+          pid: p0.id, pname: p0.name, model: pick.name, slot: -1, status: 0, url: '', key: '' });
+        MH.log(st4, '[gw] ' + p0.name + '/' + pick.name + ' ' + reason + ' → 自动重试');
+        MH.save(st4);
         scheduleNext();
-      });
+      }
     }
 
     function run() {
@@ -194,9 +273,7 @@ function MH_GW() {
       var p0 = MH.pOf(s2, pick.pid);
       // overrideModel（默认开）：响应里一律显示真实模型名；客户端填的随便名不外泄
       var outModel = s2.cfg.overrideModel === false ? (want || MH.publicName(pick)) : MH.publicName(pick);
-      var up = buildUpstream(p0, pick, reqObj, pick.name);
-      if (up.err) { giveUp('请求体无效'); return; }
-      fetchUp(p0, up, pick, outModel, MH.now());
+      fetchUp(p0, pick, outModel, t0);
     }
 
     run();

@@ -8,6 +8,7 @@ const path = require('path');
 const OUT = path.join(__dirname, '..', 'out');
 const STATE = path.join(__dirname, 'state.json');
 const ENTRY = 'https://mh.qx';
+let MK_LIST = ['mk-1', 'mk-2', 'mk-3'];   // 假上游可变清单
 
 /* ---------------- 假上游 ---------------- */
 function startUpstream(port, kind) {
@@ -53,6 +54,24 @@ function startUpstream(port, kind) {
           }
           rsp.writeHead(200, { 'Content-Type': 'application/json' });
           return rsp.end(JSON.stringify({ candidates: [{ content: { parts: [{ text: 'gemini' }] }, finishReason: 'STOP' }] }));
+        }
+        if (kind === 'multikey') {
+          const auth = req.headers['authorization'] || '';
+          if (u.pathname.endsWith('/models')) {
+            rsp.writeHead(200, { 'Content-Type': 'application/json' });
+            return rsp.end(JSON.stringify({ object: 'list', data: (MK_LIST || []).map(id => ({ id })) }));
+          }
+          let j2 = {}; try { j2 = JSON.parse(body); } catch (e) { }
+          if (auth !== 'Bearer sk-good') {
+            rsp.writeHead(429, { 'Content-Type': 'application/json' });
+            return rsp.end(JSON.stringify({ error: { message: 'rate limited on this account' } }));
+          }
+          rsp.writeHead(200, { 'Content-Type': 'application/json' });
+          return rsp.end(JSON.stringify({
+            id: 'chatcmpl-mk', object: 'chat.completion', model: j2.model,
+            choices: [{ index: 0, message: { role: 'assistant', content: 'ok from ' + j2.model }, finish_reason: 'stop' }],
+            usage: { prompt_tokens: 5, completion_tokens: 4, total_tokens: 9 }
+          }));
         }
         rsp.writeHead(404); rsp.end('{}');
       });
@@ -126,6 +145,7 @@ function jparse(r) { try { return JSON.parse(r.body); } catch (e) { return null;
   const upA = await startUpstream(8811, 'openai');
   const upB = await startUpstream(8812, 'anthropic');
   const upG = await startUpstream(8813, 'gemini');
+  const upMK = await startUpstream(8814, 'multikey');
 
   store = {}; persist();
   const F = path.join(OUT, 'modelhub.js');
@@ -152,7 +172,7 @@ function jparse(r) { try { return JSON.parse(r.body); } catch (e) { return null;
 
   console.log('\n【3】添加模型');
   r = await installQX(mkReq('/mh/api/model.add', 'POST', { pid: pidA, names: ['alpha', 'beta', 'gamma-dead'] }), { file: F });
-  j = jparse(r); ok(j && j.added === 3, '3 个 openai 模型', j);
+  j = jparse(r); ok(j && j.ok, '3 个 openai 模型（sync 已自动跟随，add 幂等）', j);
   await installQX(mkReq('/mh/api/model.add', 'POST', { pid: pidB, names: ['claude-x'] }), { file: F });
   await installQX(mkReq('/mh/api/model.add', 'POST', { pid: pidG, names: ['gemini-pro'] }), { file: F });
 
@@ -261,7 +281,11 @@ function jparse(r) { try { return JSON.parse(r.body); } catch (e) { return null;
 
   r = await installQX(mkReq('/mh/api/model.add?pid=' + pidGet + '&names=' + encodeURIComponent('alpha|beta|gamma-dead')), { file: F });
   j = jparse(r);
-  ok(j && j.added === 3, 'GET 批量添加（| 分隔）', j);
+  ok(j && j.ok, 'GET 批量添加（| 分隔，幂等）', j);
+  // v1.2.5 起：sync 时「跟随上游」已自动把新模型加进池子，重复手动 add 返回 added=0
+  r = await installQX(mkReq('/mh/api/state'), { file: F });
+  j = jparse(r);
+  ok(j && (j.models || []).some(m => m.name === 'alpha' && m.pid === pidGet), 'alpha 已在池中（sync 自动跟随上游）', j && j.models.filter(m => m.pid === pidGet).map(m => m.name));
 
   r = await installQX(mkReq('/mh/api/model.patch?id=' + encodeURIComponent(pidGet + '::beta') + '&enabled=false'), { file: F });
   j = jparse(r);
@@ -436,6 +460,64 @@ function jparse(r) { try { return JSON.parse(r.body); } catch (e) { return null;
     ok(j.u.today.t === 24, '今日总量累加（3+21）', j.u.today);
   }
 
+
+  /* ============ v1.2.5：多账号轮巡 + 模型跟随上游 ============ */
+  console.log('\n【18】多账号轮巡：一个账号 429，自动换下一个账号（模型名不变）');
+  store = {}; persist();
+  r = await installQX(mkReq('/mh/api/provider.add', 'POST', { name: 'MK', base: 'http://127.0.0.1:8814/v1', key: 'sk-bad', type: 'openai' }), { file: F });
+  j = jparse(r); const pidMK = j.pid;
+  ok(j && j.ok && pidMK, '添加多账号提供商（sk-bad）', j);
+
+  r = await installQX(mkReq('/mh/api/provider.keys', 'POST', { id: pidMK, keys: 'sk-bad,sk-good' }), { file: F });
+  j = jparse(r);
+  ok(j && j.ok && j.keyCount === 2, '设置 2 个账号（sk-bad + sk-good）', j);
+
+  r = await installQX(mkReq('/mh/api/models.refresh', 'POST', {}), { file: F });
+  j = jparse(r);
+  ok(j && j.ok && j.added === 0, '跟随上游幂等（provider.keys 时已同步过一次）', j);
+
+  r = await installQX(mkReq('/v1/models'), { file: F });
+  j = jparse(r);
+  ok(j && j.data && j.data.filter(d => ['mk-1','mk-2','mk-3'].indexOf(d.id) >= 0).length === 3, '客户端 /models 拿到上游 3 个模型', j && j.data && j.data.map(d => d.id));
+
+  // 客户端请求：第一个账号 429 → 同一个模型换 sk-good 重发
+  r = await installQX(mkReq('/v1/chat/completions', 'POST',
+    { model: 'mk-1', messages: [{ role: 'user', content: 'hi' }] }), { file: F });
+  j = jparse(r);
+  ok(r.status && r.status.indexOf('200') > 0 && j && j.choices, '429 后自动换账号，仍返回 200', j && { status: r.status, c: j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content });
+  ok(j && j.choices[0].message.content === 'ok from mk-1', '响应来自 sk-good（模型名 mk-1 原样不变）', j && j.choices[0].message.content);
+
+  r = await installQX(mkReq('/mh/api/state'), { file: F });
+  j = jparse(r);
+  const mkP = (j.providers || []).find(p => p.id === pidMK);
+  ok(mkP && mkP.keyCount === 2, 'state 暴露 2 个账号槽位', mkP && mkP.keyCount);
+  const k1 = mkP.keys[0], k2 = mkP.keys[1];
+  ok(k1 && k1.ok === false && k1.cooldown > Date.now(), '429 的账号被冷却', k1);
+  ok(k2 && k2.ok === true && k2.hits > 0, '好的账号被标记成功并累计命中', k2);
+  const rq = (j.requests || [])[j.requests.length - 1] || {};
+  ok(rq && rq.ok && rq.slot === 1 && rq.status === 200, '请求明细记录实际命中的账号槽位', rq);
+  ok(rq && rq.url && rq.url.indexOf('127.0.0.1:8814') > 0, '请求明细带上游地址', rq && rq.url);
+
+  console.log('\n【19】跟随上游：上游新增/下线模型，池子自动增减');
+  MK_LIST = ['mk-1', 'mk-4'];
+  r = await installQX(mkReq('/mh/api/models.refresh', 'POST', {}), { file: F });
+  j = jparse(r);
+  ok(j && j.ok && j.added === 1 && j.disabled === 2, '上游变化 → 新增 1、下线停用 2', j);
+  r = await installQX(mkReq('/mh/api/state'), { file: F });
+  j = jparse(r);
+  const mkModels = (j.models || []).filter(m => m.pid === pidMK);
+  ok(mkModels.some(m => m.name === 'mk-1' && m.enabled), '共有的还在', mkModels.map(m => [m.name, m.enabled]));
+  ok(mkModels.some(m => m.name === 'mk-4' && m.enabled), '上游新增的自动启用', null);
+  ok(mkModels.filter(m => !m.enabled).length === 2, '上游下线的自动停用（不删）', mkModels.filter(m => !m.enabled).map(m => m.name));
+
+  console.log('\n【20】Agnes 三账号预置');
+  store = {}; persist();
+  r = await installQX(mkReq('/mh/api/state'), { file: F });
+  j = jparse(r);
+  const ag = (j.providers || []).find(p => p.id === 'p_agnes');
+  ok(ag && ag.keyCount === 3, 'Agnes 预置 3 个账号', ag && ag.keyCount);
+  ok(ag && ag.keys.length === 3 && ag.keys.every(k => k.mask.indexOf('sk-') === 0), '三个账号都脱敏展示', ag && ag.keys.map(k => k.mask));
+
   console.log('\n【17】Agnes 预置种子（load 自动注入，幂等）');
   store = {}; persist();
   r = await installQX(mkReq('/mh/api/state'), { file: F });
@@ -456,6 +538,6 @@ function jparse(r) { try { return JSON.parse(r.body); } catch (e) { return null;
   console.log('\n' + '='.repeat(52));
   console.log('通过 ' + pass + ' / 失败 ' + failed);
   console.log('='.repeat(52));
-  upA.close(); upB.close(); upG.close();
+  upA.close(); upB.close(); upG.close(); upMK.close();
   process.exit(failed ? 1 : 0);
 })().catch(e => { console.error('HARNESS ERROR', e); process.exit(2); });

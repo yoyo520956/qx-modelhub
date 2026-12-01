@@ -183,6 +183,48 @@ pre.log{font:11.5px/1.55 ui-monospace,Menlo,monospace;color:var(--tx2);margin:0;
 .warnbox{background:rgba(255,182,72,.07);border:1px solid rgba(255,182,72,.22);border-radius:11px;
   padding:11px 13px;font-size:12.5px;color:#e8c98c;line-height:1.65;margin-bottom:12px}
 .warnbox b{color:var(--warn)}
+/* ---------- 请求列表（精致版） ---------- */
+.rq-head{display:flex;align-items:flex-end;justify-content:space-between;margin:4px 2px 16px}
+.rq-title{font-size:27px;font-weight:800;letter-spacing:-.8px;line-height:1.1}
+.rq-sub{font-size:11.5px;color:var(--tx3);margin-top:4px}
+.rq-pill{border:1px solid var(--line);background:var(--card2);color:var(--tx2);font-size:13px;font-weight:600;
+  padding:8px 15px;border-radius:20px;cursor:pointer;transition:.15s;white-space:nowrap}
+.rq-pill:active{transform:scale(.95)}
+.rq-pill.busy{opacity:.6}
+.rq-item{display:flex;align-items:center;gap:13px;padding:12px 2px;border-bottom:1px solid rgba(255,255,255,.055)}
+.rq-item:last-of-type{border-bottom:0}
+.rq-ic{width:47px;height:47px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:22px;color:#fff;position:relative;overflow:hidden}
+.rq-ic span{position:relative;z-index:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.rq-ic::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%)}
+.rq-main{flex:1;min-width:0}
+.rq-t{font-size:15px;font-weight:650;letter-spacing:-.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rq-m{font-size:11.5px;color:var(--tx3);margin-top:4px;display:flex;align-items:center;gap:7px;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.rq-m .ic{font-size:10.5px;opacity:.75}
+.rq-st{font-weight:700;font-size:11.5px}
+.rq-st.ok{color:var(--ok)}.rq-st.bad{color:var(--bad)}.rq-st.retry{color:var(--warn)}
+.rq-stars{letter-spacing:1.5px;color:#4a5464;font-size:10px}
+.rq-u{font:11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:#4f5765;margin-top:3px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rq-time{font-size:11px;color:var(--tx3);flex:none;text-align:right}
+.rq-bar{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:58;
+  display:flex;align-items:center;gap:10px}
+.rq-find{flex:1;display:flex;align-items:center;gap:9px;background:rgba(24,27,34,.9);
+  backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);
+  border:1px solid var(--line2);border-radius:24px;padding:11px 16px;box-shadow:0 6px 24px rgba(0,0,0,.28)}
+.rq-find input{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--tx);font-size:14px;
+  font-family:inherit;padding:0}
+.rq-find input::placeholder{color:var(--tx3)}
+.rq-go{width:44px;height:44px;border-radius:22px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:18px;background:rgba(24,27,34,.9);border:1px solid var(--line2);color:var(--tx2);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 6px 24px rgba(0,0,0,.28);
+  cursor:pointer;transition:.15s}
+.rq-go:active{transform:scale(.92)}
+.rq-filters{display:flex;gap:7px;margin:0 0 4px;padding:1px 2px 8px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.rq-filters span{font-size:12px;padding:5px 12px;border-radius:16px;background:var(--card2);
+  border:1px solid var(--line2);color:var(--tx3);cursor:pointer;white-space:nowrap;transition:.15s}
+.rq-filters span.on{background:rgba(91,140,255,.14);border-color:var(--ac);color:var(--ac2)}
 </style>
 </head>
 <body>
@@ -199,6 +241,7 @@ pre.log{font:11.5px/1.55 ui-monospace,Menlo,monospace;color:var(--tx2);margin:0;
   <section id="s-ov" class="active"></section>
   <section id="s-pv"></section>
   <section id="s-md"></section>
+  <section id="s-rq"></section>
   <section id="s-rt"></section>
   <section id="s-us"></section>
   <section id="s-lg"></section>
@@ -207,6 +250,7 @@ pre.log{font:11.5px/1.55 ui-monospace,Menlo,monospace;color:var(--tx2);margin:0;
   <button data-t="ov" class="on"><span class="ic">◈</span>概览</button>
   <button data-t="pv"><span class="ic">☁</span>提供商</button>
   <button data-t="md"><span class="ic">▤</span>模型</button>
+  <button data-t="rq"><span class="ic">◷</span>请求</button>
   <button data-t="rt"><span class="ic">⇄</span>路由</button>
   <button data-t="us"><span class="ic">▥</span>用量</button>
   <button data-t="lg"><span class="ic">≡</span>日志</button>
@@ -295,10 +339,11 @@ function render(){
   $('#dot').className = st.healthy>0 ? 'on' : (st.enabled>0?'dead':'');
   $('#sub').textContent = '可用 '+st.healthy+' / 已启用 '+st.enabled+' / 共 '+st.total+
     ' · 最快 '+(st.fastest? st.fastest+' ('+ms(st.fastestMs)+')' : '—');
-  ({ov:renderOv, pv:renderPv, md:renderMd, rt:renderRt, us:renderUs, lg:renderLg})[TAB]();
+  ({ov:renderOv, pv:renderPv, md:renderMd, rq:renderRq, rt:renderRt, us:renderUs, lg:renderLg})[TAB]();
   $('#s-ov').className = TAB==='ov'?'active':'';
   $('#s-pv').className = TAB==='pv'?'active':'';
   $('#s-md').className = TAB==='md'?'active':'';
+  $('#s-rq').className = TAB==='rq'?'active':'';
   $('#s-rt').className = TAB==='rt'?'active':'';
   $('#s-us').className = TAB==='us'?'active':'';
   $('#s-lg').className = TAB==='lg'?'active':'';
@@ -479,13 +524,16 @@ function renderPv(){
       var en = (S.models||[]).filter(function(m){return m.pid===p.id&&m.enabled}).length;
       html += '<div class="item">'
         + '<div class="dot '+(p.ok===true?'ok':(p.ok===false?'bad':''))+'"></div>'
-        + '<div class="main"><div class="t">'+h(p.name)+' <span class="tag">'+h(p.type)+'</span></div>'
+        + '<div class="main"><div class="t">'+h(p.name)+' <span class="tag">'+h(p.type)+'</span>'
+        +   '<span class="tag ac">'+(p.keyCount||1)+' 账号轮巡</span></div>'
         + '<div class="s mono">'+h(p.base)+'</div>'
-        + '<div class="s">Key '+h(p.keyMask)+' · 模型 '+en+'/'+n+(p.lastErr?' · <span style="color:var(--bad)">'+h(p.lastErr)+'</span>':'')+'</div></div>'
+        + '<div class="s">主 '+h(p.keyMask)+' · 模型 '+en+'/'+n+(p.lastErr?' · <span style="color:var(--bad)">'+h(p.lastErr)+'</span>':'')+'</div>'
+        + keySlots(p)
+        + '</div>'
         + '<div style="display:flex;flex-direction:column;gap:6px">'
         +   '<button class="btn sm" onclick="syncP(\''+p.id+'\')">拉取</button>'
-        +   '<button class="btn sm danger" onclick="delP(\''+p.id+'\')">删</button>'
-        + '</div></div>';
+        +   '<button class="btn sm" onclick="editKeys(\''+p.id+'\')">账号</button>'
+        +   '<button class="btn sm danger" onclick="delP(\''+p.id+'\')">删</button></div></div>';
     });
     html += '</div>';
   }
@@ -544,12 +592,43 @@ function syncP(id){
     if(!d.ok){ toast(d.err||'拉取失败','err'); return; }
     if(d.discovered && d.discovered.length) openPicker(id, d.discovered, d.models);
     else toast('没有新模型');
+    if(d.added || d.disabled) toast('跟随上游：新增 '+(d.added||0)+' · 下线停用 '+(d.disabled||0)+'（回到请求页点「全部更新」看明细）','ok');
     load();
+  });
+}
+function editKeys(id){
+  var p = (S.providers||[]).filter(function(x){return x.id===id})[0];
+  if(!p) return;
+  var cur = (p.keys||[]).map(function(k){ return typeof k === 'string' ? k : ''; }).filter(function(x){return !!x;});
+  var txt = prompt('账号密钥轮巡：一行一个（同一家可用多个账号）；留空保存原样。\n请求时会依次轮着用，某个 429/401 自动冷却换下一个。',
+    cur.join('\n'));
+  if(txt === null) return;
+  txt = txt.trim();
+  if(!txt) return;
+  api('provider.keys', {id:id, keys:txt}).then(function(d){
+    if(d.ok){
+      toast('已设置 '+d.keyCount+' 个账号轮巡'+(d.err?'（同步有点问题：'+d.err+'）':''), d.ok?'ok':'err');
+      load();
+    } else toast(d.err||'设置失败','err');
   });
 }
 function delP(id){
   if(!confirm('删除这个提供商和它的全部模型？')) return;
   api('provider.del', {id:id}).then(function(d){ load(); toast(d.ok?'已删除':'失败', d.ok?'ok':'err'); });
+}
+
+function keySlots(p){
+  var ks = p.keys || [];
+  if(ks.length < 2) return '';
+  var out = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px">';
+  ks.forEach(function(k){
+    var code = (typeof k === 'string') ? k : (k.mask || '');
+    var okv  = (typeof k === 'object') ? k.ok : null;
+    var cls  = okv === true ? 'ok' : (okv === false ? 'bad' : '');
+    if(cls === 'bad' && k && k.cooldown > Date.now()) cls = 'warn';
+    out += '<span class="tag '+cls+'" style="font-size:10px;padding:2px 8px">账号'+((typeof k === 'object')?(k.i||1):'?')+' '+code+'</span>';
+  });
+  return out + '</div>';
 }
 
 /* ---------- 模型选择器 ---------- */
@@ -886,6 +965,93 @@ function renderLg(){
 function fmtTime(t){ var d=new Date(t); function p(n){return n<10?'0'+n:n} return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()); }
 function clearLog(){ api('log.clear',{}).then(function(){ load(); }); }
 
+/* ---------- 请求列表（精致版，参考截图） ---------- */
+var RQ_ONLY = 'all', RQ_Q = '';
+function rqStyle(name){
+  var n = String(name||'').toLowerCase();
+  if(n.indexOf('image')>=0 || n.indexOf('video')>=0 || n.indexOf('audio')>=0) return {g:'linear-gradient(135deg,#ff8ac2,#c23f9e)', i:'✦'};
+  if(n.indexOf('pro')>=0) return {g:'linear-gradient(135deg,#ffb15f,#ef5a2b)', i:'★'};
+  if(n.indexOf('flash')>=0) return {g:'linear-gradient(135deg,#5ec2ff,#2f6fd8)', i:'⚡'};
+  if(n.indexOf('re')>=0 || n.indexOf('think')>=0) return {g:'linear-gradient(135deg,#a78bfa,#5b3bc4)', i:'◍'};
+  return {g:'linear-gradient(135deg,#4ddba0,#178f66)', i:'◈'};
+}
+function rqStars(n){ n=n||0; return n>0 ? new Array(Math.min(3,n)+1).join('★') : ''; }
+function renderRq(){
+  var all = (S.requests||[]).slice().reverse();
+  var okN = 0; all.forEach(function(c){ if(c.ok) okN++; });
+  var html = '';
+  html += '<div class="rq-head"><div><div class="rq-title">请求列表</div>'
+    + '<div class="rq-sub">共 '+all.length+' 条 · 成功 '+okN+' · 失败 '+(all.length-okN)+'</div></div>'
+    + '<button class="rq-pill" id="rqUpdate">全部更新</button></div>';
+  html += '<div class="rq-filters" id="rqFilters">'
+    + '<span data-f="all" class="on">全部</span>'
+    + '<span data-f="ok">成功</span>'
+    + '<span data-f="bad">失败</span>'
+    + '<span data-f="key">账号轮巡</span></div>';
+
+  var q = RQ_Q.toLowerCase();
+  var rows = all.filter(function(c){
+    var keep = true;
+    if(RQ_ONLY==='ok') keep = !!c.ok;
+    else if(RQ_ONLY==='bad') keep = !c.ok;
+    else if(RQ_ONLY==='key') keep = c.slot>0;
+    if(!keep || !q) return keep;
+    return ((c.model||'')+' '+(c.m||'')+' '+(c.pname||'')+' '+(c.status||'')+' 账号'+(c.slot>0?(c.slot+1):1)+' '+(c.url||'')).toLowerCase().indexOf(q)>=0;
+  });
+
+  html += '<div class="card tight" style="padding:6px 14px 14px">';
+  if(!rows.length){
+    html += '<div class="empty"><b>'+(all.length?'没匹配到':'暂无请求记录')+'</b>'
+      + (all.length?'换个关键词或筛选试试':'客户端往网关发过一次请求后，这里就会逐条列出来')+'</div>';
+  } else {
+    rows.slice(0,120).forEach(function(c){
+      var g = rqStyle(c.model || c.m);
+      var cl = c.ok ? 'ok' : (c.r>0 ? 'retry' : 'bad');
+      var slot = (c.slot>0) ? '<span>账号'+(c.slot+1)+'</span>' : '';
+      html += '<div class="rq-item">'
+        + '<div class="rq-ic" style="background:'+g.g+'"><span>'+g.i+'</span></div>'
+        + '<div class="rq-main">'
+        +   '<div class="rq-t">'+h(c.model || c.m || '(未指定)')+'</div>'
+        +   '<div class="rq-m"><span class="ic">◷</span><span>'+ms(c.ms)+'</span>'
+        +     '<span class="rq-st '+cl+'">'+(c.status||'—')+'</span>'
+        +     '<span class="rq-stars">'+rqStars(c.r)+'</span>'+slot
+        +     '<span style="color:#4f5765">'+h(c.key||'')+'</span></div>'
+        +   '<div class="rq-u">'+h(c.url || ((c.pname||'')+' → 上游'))+'</div>'
+        + '</div>'
+        + '<div class="rq-time">'+ago(c.t)+'</div>'
+        + '</div>';
+    });
+  }
+  html += '</div>';
+  html += '<div class="rq-bar"><div class="rq-find"><span style="color:var(--tx3)">⌕</span>'
+    + '<input id="rqSearch" placeholder="搜索模型 / 状态 / 账号" value="'+h(RQ_Q)+'"></div>'
+    + '<div class="rq-go" id="rqGo" title="跟随上游刷新">⟳</div></div>';
+  $('#s-rq').innerHTML = html;
+
+  var s = $('#rqSearch');
+  if(s){
+    s.addEventListener('input', function(){
+      RQ_Q = this.value; var pos = this.selectionStart;
+      renderRq();
+      var n = $('#rqSearch'); if(n){ n.focus(); n.setSelectionRange(pos,pos); }
+    });
+  }
+  $('#rqUpdate').addEventListener('click', function(){
+    var b = this; b.classList.add('busy'); b.disabled = true; b.textContent = '更新中…';
+    api('models.refresh', {}).then(function(d){
+      b.classList.remove('busy'); b.disabled = false; b.textContent = '全部更新';
+      toast(d.ok ? ('已跟随上游：新增 '+d.added+' · 下线停用 '+d.disabled) : ((d.errs&&d.errs[0])||'刷新失败'),
+        d.ok ? 'ok' : 'err');
+      load();
+    });
+  });
+  $('#rqGo').addEventListener('click', function(){ $('#rqUpdate').click(); });
+  $('#rqFilters').addEventListener('click', function(e){
+    var t = e.target.closest('span[data-f]'); if(!t) return;
+    RQ_ONLY = t.dataset.f; renderRq();
+  });
+}
+
 /* ---------- 交互绑定 ---------- */
 document.querySelector('.tabs').addEventListener('click', function(e){
   var b=e.target.closest('button[data-t]'); if(!b) return;
@@ -911,8 +1077,12 @@ function mockState(){
   var now=Date.now();
   return {ok:true, gwBase:'http://127.0.0.1:9999', cfg:{strategy:'latency',staleMin:5,checkMin:10,gwToken:'sk-mh-8f3a91c4e77b2d06',timeoutMs:60000,overrideModel:true,slidingCheck:false},
     providers:[
-      {id:'p1',name:'DeepSeek',type:'openai',base:'https://api.deepseek.com',keyMask:'sk-••••7f2a',ok:true,models:2,lastErr:''},
-      {id:'p2',name:'硅基流动',type:'openai',base:'https://api.siliconflow.cn',keyMask:'sk-••••91cd',ok:true,models:3,lastErr:''},
+      {id:'p1',name:'Agnes 2.0',type:'openai',base:'https://api.agnes-ai.cn/v1',keyMask:'sk-21l••••whw',keyCount:3,
+        keys:[{i:1,mask:'sk-21l••••whw',ok:true,fails:0,cooldown:0,hits:12,last:now-8000},
+              {i:2,mask:'sk-GvB••••sT3D8',ok:true,fails:1,cooldown:now+45000,hits:7,last:now-12000},
+              {i:3,mask:'sk-XaG••••eS82',ok:false,fails:2,cooldown:now+300000,hits:3,last:now-30000}],
+        ok:true,models:4,lastErr:''},
+      {id:'p2',name:'硅基流动',type:'openai',base:'https://api.siliconflow.cn',keyMask:'sk-••••91cd',keyCount:1,keys:[],ok:true,models:3,lastErr:''},
       {id:'p3',name:'Groq',type:'openai',base:'https://api.groq.com/openai',keyMask:'gsk-••••k2m9',ok:false,models:1,lastErr:'401 Unauthorized'}
     ],
     models:[
@@ -924,6 +1094,7 @@ function mockState(){
       {id:'p3::llama-3.3-70b',pid:'p3',pname:'Groq',name:'llama-3.3-70b-versatile',alias:'',enabled:true,ok:false,lat:0,checkedAt:now-300000,hits:5,fails:9,err:'401 Unauthorized',cooldown:now+600000}
     ],
     stats:{total:6,enabled:5,healthy:4,providers:3,fastest:'qwen',fastestMs:366},
+    requests: mockCalls,
     usage:{today:{p:3120,c:4180,t:7300,n:7},yesterday:{t:11000,n:20},week:{p:41200,c:53100,t:94300,n:96},weekISO:{t:60000,n:58},
       month:{p:186000,c:241000,t:427000,n:412},monthCal:{p:186000,c:241000,t:427000,n:412},
       total:{p:520000,c:680000,t:1200000,n:1180},w5h:{t:1700,n:12},by5h:mockBy5h,grid:mockGrid,
@@ -949,7 +1120,10 @@ function mockApi(path, body){
       if(path==='model.patch'){ return res({ok:true}); }
       if(path==='check'){ return res({ok:true,healthy:4,total:6}); }
       if(path==='provider.add'){ return res({ok:true,pid:'p9',discovered:['deepseek-chat','deepseek-reasoner','deepseek-coder'],models:[]}); }
-      if(path==='provider.sync'){ return res({ok:true,discovered:['deepseek-chat','deepseek-reasoner','deepseek-coder','deepseek-v3'],models:['deepseek-chat']}); }
+      if(path==='provider.sync'){ return res({ok:true,discovered:['deepseek-chat','deepseek-reasoner','deepseek-coder','deepseek-v3'],models:['deepseek-chat'],added:2,disabled:0}); }
+      if(path==='provider.keys'){ return res({ok:true,keyCount:3}); }
+      if(path==='models.refresh'){ return res({ok:true,added:1,disabled:0}); }
+      if(path==='requests'){ return res({ok:true,requests:mockCalls.map(function(c){return {t:c.t,m:c.m,model:c.m,ms:c.ms,status:c.ok?200:429,ok:!!c.ok,slot:c.r,r:c.r,url:'https://api.agnes-ai.cn/v1/chat/completions',key:'sk-21l••••whw',pname:'Agnes 2.0',tok:c.tok};})}); }
       if(path==='model.add'){ return res({ok:true}); }
       if(path==='cfg.set'){ return res({ok:true}); }
       res({ok:true});

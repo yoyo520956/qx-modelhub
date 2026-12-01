@@ -137,6 +137,42 @@ function MH_PANEL() {
     return json(MH.view(st));
   }
 
+  if (action === 'requests') {
+    return json({ ok: true, requests: (st.usage || {}).calls || [] });
+  }
+
+  // 「全部跟随上游」：重新拉所有账号的模型清单
+  if (action === 'models.refresh' || action === 'follow.upstream') {
+    var ps = st.providers.slice(0, 4);
+    var ri = 0, addedT = 0, disabledT = 0, errs = [];
+    (function rnext() {
+      if (ri >= ps.length) {
+        MH.log(st, '[follow] 全部刷新完成：新增 ' + addedT + ' · 下线停用 ' + disabledT +
+          (errs.length ? ' · 失败 ' + errs.length : ''));
+        MH.save(st);
+        return json({ ok: !errs.length || addedT + disabledT >= 0, added: addedT, disabled: disabledT, errs: errs });
+      }
+      var pp = ps[ri++];
+      if (!MH.keysOf(pp).length) { errs.push(pp.name + ': 没有 Key'); return rnext(); }
+      MH.discover(pp, function (err, list) {
+        var s2 = MH.load();
+        var p2 = MH.pOf(s2, pp.id);
+        if (p2) { p2.lastSync = MH.now(); p2.ok = !err; p2.lastErr = err || ''; }
+        if (!err && list && list.length) {
+          var r2 = MH.syncModels(s2, pp.id, list, true);
+          addedT += r2.added; disabledT += r2.disabled;
+          MH.log(s2, '[follow] ' + p2.name + ' 上游 ' + list.length + ' 个 → 新增 ' + r2.added + ' · 下线 ' + r2.disabled);
+        } else if (err) {
+          errs.push(pp.name + ': ' + err);
+          MH.log(s2, '[follow] ' + pp.name + ' 同步失败: ' + err);
+        }
+        MH.save(s2);
+        rnext();
+      });
+    })();
+    return;
+  }
+
   if (action === 'log.clear') {
     st.logs = [];
     MH.save(st);
@@ -191,11 +227,50 @@ function MH_PANEL() {
         MH.save(st2);
         return json({ ok: false, err: err });
       }
-      MH.log(st2, '[provider] ' + p4.name + ' 同步到 ' + list.length + ' 个模型');
+      // 跟随上游：新模型自动启用，上游下线的自动停用
+      var r = MH.syncModels(st2, params.id, list, true);
+      MH.log(st2, '[provider] ' + p4.name + ' 上游 ' + list.length + ' 个（+' + r.added + ' / -' + r.disabled + '）');
       MH.save(st2);
       var have = [];
       for (var i = 0; i < st2.models.length; i++) if (st2.models[i].pid === params.id) have.push(st2.models[i].name);
-      json({ ok: true, discovered: list, models: have });
+      json({ ok: true, discovered: list, models: have, added: r.added, disabled: r.disabled });
+    });
+  }
+
+  // 改一个提供商的账号密钥集合（逗号分隔）；reset=1 恢复内置 Agnes 三账号
+  if (action === 'provider.keys') {
+    var pk = MH.pOf(st, params.id);
+    if (!pk) return fail('提供商不存在');
+    if (bool(params.reset)) {
+      pk.keys = MH.KEY_AGNES_LIST ? MH.KEY_AGNES_LIST.slice() : (pk.keys || []);
+      pk.key = pk.keys[0] || pk.key;
+      pk.keySetVer = 3;
+    } else {
+      var raw = String(params.keys || '');
+      var nk = raw.split(/[,，\s]+/).map(function (x) { return String(x || '').trim(); })
+        .filter(function (x, i2, a2) { return x && a2.indexOf(x) === i2; });
+      if (!nk.length) return fail('Key 不能为空');
+      pk.keys = nk;
+      pk.key = nk[0];
+      pk.keyStates = [];
+      pk.rr = 0;
+    }
+    MH.keyStates(pk);
+    MH.log(st, '[provider] ' + pk.name + ' 账号数 → ' + MH.keysOf(pk).length);
+    MH.save(st);
+    var s2k = MH.load();
+    var p2k = MH.pOf(s2k, pk.id);
+    return MH.discover(p2k, function (err, list) {
+      var s3k = MH.load();
+      var p3k = MH.pOf(s3k, pk.id);
+      if (p3k) { p3k.lastSync = MH.now(); p3k.ok = !err; p3k.lastErr = err || ''; }
+      if (!err && list && list.length) {
+        MH.syncModels(s3k, pk.id, list, true);
+        MH.save(s3k);
+        return json({ ok: true, keyCount: MH.keysOf(p3k).length, discovered: list.length });
+      }
+      MH.save(s3k);
+      return json({ ok: true, keyCount: MH.keysOf(p3k).length, err: err || '' });
     });
   }
 
@@ -262,7 +337,7 @@ function MH_PANEL() {
 
   /* ---------------- 配置 ---------------- */
   if (action === 'cfg.set') {
-    var allow = ['strategy', 'staleMin', 'checkMin', 'gwToken', 'timeoutMs', 'overrideModel', 'slidingCheck', 'checkMode', 'autoRetry', 'retryMaxMin', 'retryBaseMs'];
+    var allow = ['strategy', 'staleMin', 'checkMin', 'gwToken', 'timeoutMs', 'overrideModel', 'slidingCheck', 'checkMode', 'autoRetry', 'retryMaxMin', 'retryBaseMs', 'followUpstream'];
     for (var i = 0; i < allow.length; i++) {
       var k = allow[i];
       if (params[k] !== undefined) st.cfg[k] = params[k];
@@ -270,6 +345,7 @@ function MH_PANEL() {
     st.cfg.overrideModel = bool(st.cfg.overrideModel);
     st.cfg.slidingCheck = bool(st.cfg.slidingCheck);
     st.cfg.autoRetry = bool(st.cfg.autoRetry);
+    st.cfg.followUpstream = bool(st.cfg.followUpstream);
     st.cfg.retryMaxMin = Math.max(1, Math.min(60, parseFloat(st.cfg.retryMaxMin) || 10));
     st.cfg.retryBaseMs = Math.max(300, parseInt(st.cfg.retryBaseMs) || 1500);
     st.cfg.staleMin = Math.max(1, parseInt(st.cfg.staleMin) || 5);
