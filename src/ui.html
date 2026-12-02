@@ -364,6 +364,17 @@ function renderOv(){
     +   '<button class="btn sm ghost" onclick="document.querySelector(\'[data-t=rt]\').click()">路由设置</button>'
     + '</div></div>';
 
+  // 连接方式（第三方软件照这个填）
+  var b0 = gw.replace(/\/$/,'');
+  var hostIp = (b0.match(/^https?:\/\/([^:\/]+)/)||[])[1]||'127.0.0.1';
+  html += '<div class="card"><div class="card-h">连接方式 · 第三方软件（Codex / NextChat / ChatBox / OpenCat / LobeChat）</div>'
+    + '<div style="font:13px/1.7 -apple-system,PingFang SC,sans-serif;color:var(--tx2)">'
+    + '① <b style="color:var(--tx)">Base URL</b> 填 <span class="mono" style="color:var(--ac2)">'+h(b0)+'</span>（或 <span class="mono">'+h('http://'+hostIp+':1234/v1')+'</span>，跑桥脚本后）<br>'
+    + '② <b style="color:var(--tx)">API Key</b> 填网关 Key（本地默认留空=不校验）<br>'
+    + '③ <b style="color:var(--tx)">模型</b> 点客户端「刷新模型」，直接选下面这些<b>上游真名</b>，上游新增（如 agentic-4.0）点刷新就出现<br>'
+    + '④ 发一句「在吗」应返回「在的」= 通了'
+    + '</div></div>';
+
   // 精确接口清单
   var base = gw.replace(/\/$/,'');
   html += '<div class="card"><div class="card-h">接口清单（精确端点 · 可逐个复制）</div>';
@@ -427,6 +438,14 @@ function renderOv(){
 
   var lastCheck = 0, anyEnabled=0;
   (S.models||[]).forEach(function(m){ if(m.checkedAt>lastCheck) lastCheck=m.checkedAt; if(m.enabled) anyEnabled++; });
+
+  // 可用模型名（上游真名 · 客户端刷新后照这个选）
+  var en = (S.models||[]).filter(function(m){return m.enabled});
+  if(en.length){
+    html += '<div class="card"><div class="card-h">可用模型名（上游真名 · 客户端刷新后就选这些）</div><div class="row wrap" style="gap:7px">';
+    en.forEach(function(m){ html += '<span class="tag ok mono" style="font-size:11.5px;cursor:pointer" onclick="copyText(\''+h(m.name)+'\')" title="点按复制">'+h(m.name)+'</span>'; });
+    html += '</div><div style="font-size:11.5px;color:var(--tx3);margin-top:9px">上游以后新增的模型，点客户端「刷新模型」就会自动出现在这里（上游下线的自动消失）</div></div>';
+  }
 
   html += '<div class="card">'
     + '<div class="card-h">状态</div>'
