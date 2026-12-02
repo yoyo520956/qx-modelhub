@@ -226,9 +226,10 @@ var MH = (function () {
     s.ok = false;
     s.err = msg || ('HTTP ' + status);
     var cd;
-    if (status === 401 || status === 403) cd = 30 * 60000;
-    else if (status === 429) cd = Math.min(15 * 60000, 30000 * Math.pow(2, Math.min(5, s.fails - 1)));
-    else cd = Math.min(60000, 6000 * Math.pow(2, Math.min(3, s.fails - 1)));
+    // 429 冷却上限 20 秒（轮巡才是主力，退避只是别去硬刚）
+    if (status === 401 || status === 403) cd = 10 * 60000;
+    else if (status === 429) cd = Math.min(20000, 4000 * Math.pow(2, Math.min(4, s.fails - 1)));
+    else cd = Math.min(30000, 4000 * Math.pow(2, Math.min(3, s.fails - 1)));
     s.cooldown = now() + cd;
   }
 
